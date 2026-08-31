@@ -88,7 +88,7 @@ CONSENSUS=$(cast call <app-address> 'getOutputsMerkleRootValidator()(address)' -
 cast call "$CONSENSUS" 'getLastFinalizedMachineMerkleRoot(address)(bytes32)' <app-address> --rpc-url <rpc-url>
 ```
 
-If the two differ, step 4 will revert: check the `--to-epoch` value and replay again. If the consensus returns zero, no epoch was ever accepted (see [Before you start](#before-you-start)).
+If the two differ, step 4 will revert: check the `--to-epoch` value and replay again. If the consensus returns zero, no epoch was ever accepted (see [Before you start](#before-you-start)): the application then proves against its template hash (`getTemplateHash()`), so instead of replaying, use an exact copy of the template snapshot (`cp -a <template-path> replay-snapshot`).
 
 :::note PRT applications
 For an application that uses PRT (Dave) consensus, `replay` runs a Lua script. It needs Lua 5.4 (`--lua`, default `lua5.4`) and the emulator's Lua modules (`--cartesi-sdk-root`, detected from the `cartesi-machine` installation when left out). See [Lua 5.4 (PRT applications only)](./installation-guide.md#lua-54-prt-applications-only).
