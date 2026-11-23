@@ -1,12 +1,13 @@
 ---
 id: quickstart
 title: Quickstart
-resources:
-  - url: https://github.com/jplgarcia/cartesi-angular-frontend
-    title: Angular template
 ---
 
 Welcome to Quickstart. The goal of this guide is to build a decentralized application quickly with the Cartesi CLI.
+
+:::caution Cartesi Rollups 2.0 is a pre-release
+This guide uses Cartesi Rollups 2.0, which is an alpha pre-release and not yet ready for production use. For the current stable release, see the [Cartesi Rollups 1.5 documentation](/cartesi-rollups/1.5/).
+:::
 
 ## Set up your environment
 
@@ -26,13 +27,15 @@ If you use Windows, you must have [WSL2 installed and configured](https://learn.
     docker run --privileged --rm tonistiigi/binfmt --install all
    ```
 
-1. [Download and install the latest version of Node.js](https://nodejs.org/en/download).
+1. [Download and install Node.js](https://nodejs.org/en/download) 24 or later, the version the Cartesi CLI requires.
 
-2. Cartesi CLI is an easy-to-use tool to build and deploy your dApps. To install it, run:
+2. Cartesi CLI is an easy-to-use tool to build and deploy your dApps. To install the 2.0 pre-release, run:
 
    ```shell
-    npm i -g @cartesi/cli
+    npm i -g @cartesi/cli@2.0.0-alpha.42
    ```
+
+   Install this exact version: `npm i -g @cartesi/cli` without a version installs the 1.5 CLI.
 
 
 ## Create an application
@@ -83,53 +86,36 @@ Additionally, you can build a custom web interface to input data into your appli
 
 ### Using Cartesi CLI
 
-Here is how you can send input to your dApp:
+With the environment running, send a string input to your application from another terminal in the application directory:
 
 ```shell
-cartesi send
+cartesi send "hello"
 ```
 
-This guides you through sending inputs with the CLI interactively.
-
-```shell
-? Select the send sub-command (Use arrow keys)
-❯ Send DApp address input to the application.
-  Send ERC-20 deposit to the application.
-  Send ERC-721 deposit to the application.
-  Send ether deposit to the application.
-  Send generic input to the application.
-```
+`cartesi send` uses devnet account 8 as the sender. Run `cartesi send` without an input to choose the encoding and type the input interactively, and use `cartesi deposit` to send Ether or test tokens. See [Send inputs and assets](/cartesi-rollups/2.0/development/send-inputs-and-assets/) for all the options.
 
 ### Using Cast
 
 Here is how you can send input to your dApp with Cast:
 
 ```shell
-cast send <InputBoxAddress> "addInput(address,bytes)" <DAppAddress> <EncodedPayload> --mnemonic <MNEMONIC>
+cast send 0xEbE9f4Dfc04ae10bBeE663859c3dc5A23f94eA3C "addInput(address,bytes)" <application address> <encoded payload> \
+  --rpc-url http://127.0.0.1:6751/anvil \
+  --private-key 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
 ```
 
-This command sends an input payload to your application through the `InputBox` contract.
+`0xEbE9f4Dfc04ae10bBeE663859c3dc5A23f94eA3C` is the `InputBox` contract, and the private key is the one of devnet account 8. Replace `<application address>` with the address that `cartesi run` prints, and `<encoded payload>` with your input as a `0x`-prefixed hex string. You can list the contract addresses of the devnet with `cartesi address-book`.
 
-Replace placeholders like `<InputBoxAddress>`, `<DAppAddress>`, `<EncodedPayload>`, and `<MNEMONIC>` with the actual addresses, payload, and mnemonic for your specific use case.
-
-
-You can obtain the relevant addresses by running `cartesi address-book`.
+:::caution
+Do not send transactions from devnet account 0 (`0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`): the local node signs its claims with it.
+:::
 
 ### Using a custom web interface
 
 You can create a custom frontend that interacts with your application.
 
-Follow [the React.js tutorial to build a frontend for your application](/cartesi-rollups/1.5/tutorials/react-frontend-application/).
+Follow [the React.js tutorial to build a frontend for your application](/cartesi-rollups/2.0/tutorials/react-frontend-application/).
 
 ## Deploy the application
 
-There are two methods to deploy an application:
-
-1. [Self-hosted deployment](/cartesi-rollups/1.5/deployment/self-hosted/): Deploy the application node using your infrastructure.
-
-2. Third-party service provider: Outsource running the application node to a service provider.
-
-:::caution important
-Deployment with a third-party service provider is under development and will be available in a future release.
-:::
-
+To deploy your application, run your own Cartesi Rollups Node: follow the [self-hosted deployment guide](/cartesi-rollups/2.0/deployment/self-hosted/).
