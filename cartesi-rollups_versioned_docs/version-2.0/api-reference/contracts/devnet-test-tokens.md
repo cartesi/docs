@@ -2,7 +2,7 @@
 id: devnet-test-tokens
 title: Devnet test tokens
 resources:
-  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.9/src/devnet
+  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.10/src/devnet
     title: Devnet contract source
 ---
 
@@ -18,6 +18,20 @@ Running `make devnet` in the Rollups Contracts repository deploys a set of test 
 | `TestMultiToken` | ERC-1155 | Not applicable | Not applicable | `https://test-multi-token.com/{id}.json` |
 
 The deployment script also creates `TestUsdWithdrawalOutputBuilder`. This contract is not a token. It is configured to build emergency-withdrawal outputs that transfer `TestUsdc`.
+
+## Addresses on the Cartesi CLI devnet
+
+The devnet that `cartesi run` starts (Cartesi CLI 2.0.0-alpha.42, chain ID `31337`) has these contracts at the addresses below. `cartesi address-book` lists them, using the names in the first column:
+
+| `cartesi address-book` name | Contract | Address |
+| --- | --- | --- |
+| `TestToken` | `TestFungibleToken` | `0x86EA17052C8e335Ad830B54EF566274EAB46B852` |
+| `TestUsdc` | `TestUsdc` | `0x7a051EDffC0884cd88d4a377F4C87BE074CF6c81` |
+| `TestNFT` | `TestNonFungibleToken` | `0x0761b8e3aB06F458632974393C48765E6Ddc61bB` |
+| `TestMultiToken` | `TestMultiToken` | `0xAaE893D28b7645B5E09bc16688dddd451aC89C19` |
+| `TestUsdWithdrawalOutputBuilder` | `UsdWithdrawalOutputBuilder` for `TestUsdc` | `0xB4D253c7a110241561B3eD6d632846dF7d4e9Af7` |
+
+The `SafeErc20Transfer` helper that the [`RefundOutputBuilder`](./refund/refund-output-builder.md) uses for ERC-20 refunds is deployed at `0xBB7c5367B74544542F5cE553Ed0DF4B3efAfEEdD`. It is not listed by `cartesi address-book`.
 
 ## ERC-20 test tokens
 
@@ -45,13 +59,13 @@ function burn(uint256 value) external
 
 The functions are permissionless. Any account can create tokens for itself or another address, while `burn` only reduces the caller's balance.
 
-For example, mint ten `TestUsdc` tokens to an account with:
+The examples below use the `cartesi run` devnet addresses and RPC endpoint (default port `6751`). For example, mint ten `TestUsdc` tokens to an account with:
 
 ```shell
-cast send <TestUsdc-address> \
+cast send 0x7a051EDffC0884cd88d4a377F4C87BE074CF6c81 \
   "mint(address,uint256)" \
   <recipient-address> 10000000 \
-  --rpc-url http://127.0.0.1:8545 \
+  --rpc-url http://localhost:6751/anvil \
   --private-key <private-key>
 ```
 
@@ -74,10 +88,10 @@ Each token ID can be minted only once. A call reverts if the selected ID already
 For example:
 
 ```shell
-cast send <TestNonFungibleToken-address> \
+cast send 0x0761b8e3aB06F458632974393C48765E6Ddc61bB \
   "mint(address,uint256)" \
   <recipient-address> 1 \
-  --rpc-url http://127.0.0.1:8545 \
+  --rpc-url http://localhost:6751/anvil \
   --private-key <private-key>
 ```
 
@@ -108,10 +122,10 @@ For batch minting, `tokenIds` and `values` must have the same length. Each value
 For example:
 
 ```shell
-cast send <TestMultiToken-address> \
+cast send 0xAaE893D28b7645B5E09bc16688dddd451aC89C19 \
   "mint(address,uint256,uint256)" \
   <recipient-address> 1 25 \
-  --rpc-url http://127.0.0.1:8545 \
+  --rpc-url http://localhost:6751/anvil \
   --private-key <private-key>
 ```
 

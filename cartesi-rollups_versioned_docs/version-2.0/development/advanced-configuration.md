@@ -306,7 +306,7 @@ Define each NVRAM under `[nvrams.<label>]`. The label identifies the NVRAM in th
 size = "4Ki"
 ```
 
-NVRAM support requires Cartesi Machine `0.21.0` or later.
+NVRAM support requires Cartesi Machine `0.21.0` or later. The default SDK of Cartesi CLI 2.0.0-alpha.42, `cartesi/sdk:0.12.0-alpha.45`, ships emulator `0.22.0`; the emulator `0.20.0` of older SDKs has no `--nvram` option.
 
 ### Create a zero-filled NVRAM
 
@@ -355,7 +355,7 @@ user = "dapp"
 
 The CLI creates `.cartesi/output.raw` during the build. Guest writes are applied directly to that file while the machine runs. A later `cartesi build` recreates the file, so copy any required output before rebuilding.
 
-The optional `user` field grants the selected guest user access to the NVRAM device. Set it when the application runs without root privileges and needs to write to the device.
+The optional `user` field makes the selected guest user the owner of the NVRAM's `/dev/uioN` device, which is owned by `root` otherwise. Set it when the application runs without root privileges and needs to write to the device.
 
 ### NVRAM rules
 
@@ -365,8 +365,11 @@ The following rules apply to every NVRAM configuration:
 - Use a positive size divisible by 4 KiB.
 - Configure no more than eight NVRAMs.
 - Do not reuse a label from `[drives.<label>]`. Drives and NVRAMs share the same machine alias namespace.
+- Use a label of at most 31 characters made of lowercase letters, digits and hyphens, starting with a letter (no underscores). The emulator reserves the labels `nvramN` and `flashdriveN`.
 - NVRAMs are exposed as `/dev/uio0` through `/dev/uio7` in configuration order.
-- Access their contents with memory-mapped I/O. They are not mounted as filesystems.
+- Access their contents with memory-mapped I/O (`mmap` the `/dev/uioN` device). They are not mounted as filesystems, and plain `read()` or `write()` calls on the device fail.
+
+An NVRAM can also be the emergency-withdrawal accounts drive: set `accounts_drive = true` (and optionally `accounts_drive_size`) under `[nvrams.<label>]`, and `cartesi build` prints the derived withdrawal configuration with the device as `/dev/uioN`. See [Testing emergency withdrawal locally](./emergency-withdrawal/local-testing.md#configure-the-accounts-drive).
 
 ## Putting It All Together: A Complete Example
 
@@ -459,6 +462,6 @@ The output NVRAM is exposed to the guest as a UIO device. Because it is shared, 
 | `size`                  | `[nvrams.*]` | String or Number | Required without `filename`     | Positive byte length divisible by 4 KiB                         |
 | `filename`              | `[nvrams.*]` | String           | Required without `size`         | Existing raw image used to initialize the NVRAM                 |
 | `shared`                | `[nvrams.*]` | Boolean          | `false`                         | Store guest writes in the built NVRAM image                     |
-| `user`                  | `[nvrams.*]` | String           | Cartesi Machine default         | Guest user allowed to access the NVRAM device                   |
+| `user`                  | `[nvrams.*]` | String           | `root`                          | Owner of the NVRAM's `/dev/uioN` device in the guest            |
 
 The CLI also accepts keys that this page does not cover: `env` and `env_file` in `[machine]`; `build_args`, `context`, `image` and `tags` for the docker builder; `format = "raw"` for the empty builder; and the `[withdrawal]` and `[prt]` tables. For `accounts_drive`, `accounts_drive_size`, `mount = false` and `[withdrawal]`, see [Testing emergency withdrawal locally](./emergency-withdrawal/local-testing.md#configure-the-accounts-drive).

@@ -65,7 +65,7 @@ accounts_drive_size = "128Ki"  # only the balance records: 4096 accounts x 32 by
 # account_size = 32                                                         # bytes per account
 ```
 
-- `accounts_drive = true` marks the drive that holds the accounts. Only one can be marked, and it must be `builder = "empty"`, `format = "raw"` and not mounted.
+- `accounts_drive = true` marks the drive that holds the accounts. Only one drive or NVRAM can be marked, and a drive must be `builder = "empty"`, `format = "raw"` and not mounted. You can instead mark an [NVRAM](../advanced-configuration.md#nvram-configuration), for example `[nvrams.accounts]` with `size = "4Mi"`, `accounts_drive = true` and `accounts_drive_size = "128Ki"`: the guest then reaches it as a UIO device (`/dev/uio0` for the first NVRAM) instead of `/dev/pmem1`, which it must memory-map rather than read and write as a file, and `cartesi build` reports it as `accounts (nvram) → /dev/uioN`. The example on this page uses a flash drive.
 - `accounts_drive_size` limits the accounts drive to the beginning of a larger drive. Leave it out only if your balance records fill the whole drive. It must be a power of two, no larger than the drive.
 - `[withdrawal]` is optional. Each key overrides one value:
 
