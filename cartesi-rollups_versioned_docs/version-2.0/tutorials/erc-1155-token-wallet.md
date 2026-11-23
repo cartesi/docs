@@ -595,19 +595,19 @@ Non-interactive examples (from project root):
 
 ```bash
 cartesi send --encoding string \
-  '{"operation":"transfer","mode":"single","erc1155":"0xTokenAddress","to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","tokenId":"1","amount":"5"}' \
+  '{"operation":"transfer","mode":"single","erc1155":"0xAaE893D28b7645B5E09bc16688dddd451aC89C19","to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","tokenId":"1","amount":"5"}' \
   --project-name erc-1155-token-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
 ```bash
 cartesi send --encoding string \
-  '{"operation":"withdraw","mode":"batch","erc1155":"0xTokenAddress","tokenIds":["1","2"],"amounts":["5","10"]}' \
+  '{"operation":"withdraw","mode":"batch","erc1155":"0xAaE893D28b7645B5E09bc16688dddd451aC89C19","tokenIds":["1","2"],"amounts":["5","10"]}' \
   --project-name erc-1155-token-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
-Replace `0xTokenAddress` with `TestMultiToken` from `cartesi address-book`. Both commands send from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`), the account that made the deposits above, so the wallet debits that account. If you pass `--from` to send from another account, the application debits that account instead, and rejects the input with a report when it does not hold the tokens in the wallet.
+`0xAaE893D28b7645B5E09bc16688dddd451aC89C19` is `TestMultiToken` on the CLI devnet (see `cartesi address-book`). Both commands send from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`), the account that made the deposits above, so the wallet debits that account. If you pass `--from` to send from another account, the application debits that account instead, and rejects the input with a report when it does not hold the tokens in the wallet.
 
 ### Using the explorer
 
