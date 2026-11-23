@@ -313,12 +313,12 @@ cartesi deposit ether
 Non-interactive alternative (with `cartesi run` up). Run from your **project root** directory so the CLI can resolve the application address:
 
 ```bash
-cartesi deposit ether 1 \
+cartesi deposit ether 2 \
   --project-name ether-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
-Change the amount (`1` = 1 ETH) as needed. Use your project name in `--project-name` if it differs from `ether-wallet`.
+This deposits 2 ETH, enough for the 1 ETH transfer and the 1 ETH withdrawal below. Change the amount (`2` = 2 ETH) as needed. Use your project name in `--project-name` if it differs from `ether-wallet`.
 
 ### Balance checks (used in Inspect requests)
 
@@ -330,7 +330,7 @@ curl -X POST http://127.0.0.1:6751/inspect/ether-wallet \
   -d '0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f'
 ```
 
-The node passes the request body to your application unchanged as the inspect payload, so the body is the address to query as plain text (here `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`). Replace the inspect path if your project name is not `ether-wallet` (see the URL printed by `cartesi run`).
+Wait a few seconds after a deposit before you query: until the node has processed the deposit input, the balance is still `0`. The node passes the request body to your application unchanged as the inspect payload, so the body is the address to query as plain text (here `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`). Replace the inspect path if your project name is not `ether-wallet` (see the URL printed by `cartesi run`).
 
 ### Transfer and Withdrawals
 
