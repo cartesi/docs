@@ -2,7 +2,7 @@
 id: overview
 title: Portals
 resources:
-  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.9/src/portals
+  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.10/src/portals
     title: Portal contracts
 ---
 

@@ -2,11 +2,11 @@
 id: overview
 title: Deposit refunds
 resources:
-  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.9/src/refund
+  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.10/src/refund
     title: Refund contracts
 ---
 
-Deposit refunds let users recover assets from deposits that were not finalized before an Application was [foreclosed](../application.md#guardian-and-foreclosure).
+Deposit refunds let users recover assets from deposits that were not finalized before an Application was [foreclosed](../application.md#guardian--foreclosure).
 
 A portal deposit performs two base-layer actions in one transaction:
 
@@ -20,10 +20,10 @@ The backend normally processes that input and records the asset in its applicati
 1. The guardian forecloses the Application.
 2. A caller obtains the complete encoded input and its index from the Application's input box events.
 3. The caller submits both values to [`Application.issueRefund`](../application.md#issuerefund).
-4. The Application verifies the input hash and encoding.
-5. The outputs Merkle root validator confirms that the input was not finalized.
+4. The Application checks that no refund was issued for this input yet, and verifies the input index, hash and encoding against its input box (see [`validateInput()`](../application.md#validateinput)).
+5. The Application asks its outputs Merkle root validator, through [`wasInputFinalized()`](../consensus/ioutputs-merkle-root-validator.md#wasinputfinalized), and reverts with `CannotRefundFinalizedInput` if the input was finalized.
 6. The [`RefundOutputBuilder`](./refund-output-builder.md) decodes the portal payload and builds an output returning the asset.
-7. The Application records the refund, emits `RefundIssued`, and executes the output.
+7. The Application records the refund, emits [`RefundIssued`](../application.md#refundissued), and executes the output, in that order.
 
 Anyone can submit the refund transaction. The asset always returns to the depositor encoded by the canonical portal, not to the transaction sender.
 

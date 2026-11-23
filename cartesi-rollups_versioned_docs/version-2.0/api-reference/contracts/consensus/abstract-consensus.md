@@ -6,7 +6,7 @@ resources:
     title: AbstractConsensus Contract
 ---
 
-The **AbstractConsensus** contract provides an abstract implementation of [`IConsensus`](./iconsensus.md) with common consensus functionality. [`Authority`](./authority/authority.md) and [`Quorum`](./quorum/quorum.md) inherit from it and only implement `submitClaim()`, which decides when a claim is staged.
+The **AbstractConsensus** contract provides an abstract implementation of [`IConsensus`](./iconsensus.md) with common consensus functionality. [`Authority`](./authority/authority.md) and [`Quorum`](./quorum/quorum.md) inherit from it. Each implements `submitClaim()`, which decides when a claim is staged, and overrides `supportsInterface()` to add its own interface. `Authority` also overrides the `Ownable` functions `owner()`, `renounceOwnership()` and `transferOwnership()`, and `Quorum` adds its validator and vote getters.
 
 `AbstractConsensus` keeps, per application, the valid outputs Merkle roots, the status of every claim, the last finalized machine Merkle root, the first block not covered by an accepted claim, and the number of submitted, staged and accepted claims. It also inherits `ERC165`, `ApplicationChecker` and `RollupsContract` (which implements `version()`).
 
@@ -100,17 +100,17 @@ Get the machine Merkle root of the accepted claim with the highest last processe
 ### `wasInputFinalized()`
 
 ```solidity
-function wasInputFinalized(address appContract, uint256 inputIndex, uint256 blockNumber) public view override returns (bool)
+function wasInputFinalized(address appContract, uint256, uint256 blockNumber) public view override returns (bool)
 ```
 
-Check whether an input was finalized. Returns true if `blockNumber` is less than or equal to the highest last processed block number among the accepted claims of the application. The `inputIndex` argument is not used by this implementation.
+Check whether an input was finalized. Returns true if `blockNumber` is less than or equal to the highest last processed block number among the accepted claims of the application. The second argument (`inputIndex` in [`IOutputsMerkleRootValidator`](./ioutputs-merkle-root-validator.md)) is unnamed and unused by this implementation.
 
 **Parameters**
 
 | Name | Type | Description |
 |------|------|-------------|
 | `appContract` | `address` | The application contract address |
-| `inputIndex` | `uint256` | The index of the input in the application's input box |
+| (unnamed) | `uint256` | The input index; ignored |
 | `blockNumber` | `uint256` | The number of the base layer block in which the input was added |
 
 ### `getEpochLength()`
