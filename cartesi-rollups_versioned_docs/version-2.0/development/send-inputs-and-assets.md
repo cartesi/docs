@@ -243,6 +243,14 @@ cartesi send --encoding <encoding> <Input>
 
 For the above command, you replace `<encoding>` with your input format choice (`hex`, `string`, `abi` or `abi-packed`), then replace `<Input>` with your actual input text.
 
+The `abi` and `abi-packed` encodings also need `--abi-params`, the list of parameter types and names, and take the values as one comma-separated argument; without `--abi-params` the command stops with `Undefined input-abi-params`. For example:
+
+```shell
+cartesi send --encoding abi --abi-params "uint256 a, bool b" "42,true"
+
+cartesi send --encoding abi-packed --abi-params "uint256 a, bool b" "42,true"
+```
+
 :::note Sending Input from the Cartesi CLI?
 Ensure you're calling the send command from the root directory of your project else, you would need to provide the project RPC_URL and application address to interact with the application from any random terminal.
 :::
@@ -317,3 +325,19 @@ Response:
 ```
 
 The `cartesi deposit` command by default sends from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`; pass `--from` to choose another account, but not account 0, which the local node uses, see [Initiate an advance request](#initiate-an-advance-request)), and uses the default test erc20 and erc721 contract to interact with your application, but this can all be modified to fit your purpose better.
+
+The devnet test tokens start with no supply, so on a fresh devnet `cartesi deposit erc20` stops with `✖ Insufficient balance` and `cartesi deposit erc721` with `✖ Token 1 does not exist`. Their mint functions are public: mint to devnet account 8 first, then deposit. Passing the amount or token ID as an argument does not skip the token address prompt; pass `--token` as well to run without prompts:
+
+```shell
+cast send $(cartesi address-book TestToken) "mint(uint256)" 1000000000000000000000 \
+  --rpc-url http://127.0.0.1:6751/anvil \
+  --private-key 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
+cast send $(cartesi address-book TestNFT) "mint(uint256)" 1 \
+  --rpc-url http://127.0.0.1:6751/anvil \
+  --private-key 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
+
+cartesi deposit erc20 100 --token $(cartesi address-book TestToken)
+cartesi deposit erc721 1 --token $(cartesi address-book TestNFT)
+```
+
+The private key is the one of devnet account 8. See [Using the CLI test tokens](../tutorials/utilizing-the-cli-test-tokens.md) for the other mint functions and the ERC-1155 token.
