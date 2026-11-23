@@ -52,7 +52,7 @@ paths:
         The response body holds the next request: `request_type` is `advance_state` or `inspect_state`, and `data` holds the request.
         For advance-state requests, `data` contains the input metadata and the payload; for inspect-state requests, only the payload.
 
-        Set `status` to `accept` or `reject` for the request that was just processed. The status of the first call, made before any request was received, has no effect.
+        Set `status` to `accept` or `reject` for the request that was just processed. The first call, made before any request was received, must use `accept`: if it rejects, the node fails to create the application's machine (`failed to create machine: last request yielded as rejected`) and marks the application as `FAILED`, so it processes no inputs.
 
         If an advance-state request is rejected, its notices and vouchers are discarded and the machine returns to the state it had before the input. Reports are kept.
         For an inspect-state request, the status is returned to the caller in the inspect response (`Accepted` or `Rejected`); an inspect never changes the machine state.

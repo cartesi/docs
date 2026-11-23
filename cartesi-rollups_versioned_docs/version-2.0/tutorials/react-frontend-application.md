@@ -50,9 +50,11 @@ cd my-cartesi-webapp
 The template lists every dependency as `latest`. Install the Cartesi packages and pin all dependencies to the versions this guide was tested with:
 
 ```bash
-pnpm add --save-exact react@19.3.1 react-dom@19.3.1 wagmi@3.7.11 viem@2.57.20 @tanstack/react-query@5.107.1 @cartesi/react@2.0.0-alpha.45 @cartesi/client@2.0.0-alpha.41
-pnpm add --save-dev --save-exact typescript@7.0.2 vite@8.3.8 @vitejs/plugin-react@6.3.0 @types/react@19.3.0 @types/react-dom@19.3.0 @wagmi/cli@2.10.1
+pnpm add --save-exact --allow-build=esbuild react@19.3.1 react-dom@19.3.1 wagmi@3.7.11 viem@2.57.20 @tanstack/react-query@5.107.1 @cartesi/react@2.0.0-alpha.45 @cartesi/client@2.0.0-alpha.41
+pnpm add --save-dev --save-exact --allow-build=esbuild typescript@7.0.2 vite@8.3.8 @vitejs/plugin-react@6.3.0 @types/react@19.3.0 @types/react-dom@19.3.0 @wagmi/cli@2.10.1
 ```
+
+`--allow-build=esbuild` lets the install script of esbuild, a dependency of the template's tooling, run. pnpm 12 stops both commands with `Ignored build scripts: esbuild@…` without it; pnpm 10 only prints a warning. These commands were tested with pnpm 10.34.9 and 12.21.0.
 
 `@cartesi/client` is installed directly (and not only as a dependency of `@cartesi/react`) because the components import its ABIs and helpers.
 

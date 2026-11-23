@@ -64,7 +64,7 @@ On the other hand, the `handle_inspect` function (the `inspect` handler in JavaS
 `cartesi build` installs the packages listed under `dependencies` in `package.json` inside an emulated RISC-V container, where pnpm can crash with a segmentation fault while it installs a large package such as `viem`. Add pure JavaScript packages as development dependencies instead, pinned to an exact version, and let rolldown bundle them into your application:
 
 ```shell
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then, in `rolldown.config.js` (`rolldown.config.ts` in the TypeScript template), leave only the native addon out of the bundle:

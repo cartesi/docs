@@ -12,12 +12,12 @@ First, set up your Cartesi project as described in the [Ether wallet tutorial](.
 ```bash
 cartesi create erc-1155-token-wallet --template typescript
 cd erc-1155-token-wallet
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the configuration shown in the [Ether wallet tutorial](./ether-wallet.md#setting-up-the-project), which sets `external: ["@cartesi/rollup"]`.
 
-Single deposits use packed fields (`token`, `sender`, `tokenId`, `value`) with an optional standard-ABI tail; batch deposits use packed `token` and `sender` followed by ABI-encoded `tokenIds`, `values`, and optional data fields. See [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` or `safeBatchTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
+Single deposits start with 104 packed bytes (`token`, `sender`, `tokenId`, `value`), followed by the standard ABI encoding of the `baseLayerData` and `execLayerData` byte arrays; batch deposits use packed `token` and `sender` followed by the ABI encoding of `tokenIds`, `values`, `baseLayerData` and `execLayerData`. The data fields are always encoded, even when empty: a single deposit without extra data still carries 128 bytes after the packed fields. See [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` or `safeBatchTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
 
 ## Building the ERC1155 wallet
 
@@ -292,6 +292,8 @@ Create `src/index.ts` to wire deposits from both portals and user operations sen
 
 :::note Portal addresses
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `Erc1155SinglePortal` and `Erc1155BatchPortal` addresses into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the tokens to the application contract, where the wallet never credits them.
 :::
 
 ```typescript

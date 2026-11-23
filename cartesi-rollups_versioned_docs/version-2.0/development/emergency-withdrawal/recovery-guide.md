@@ -20,7 +20,7 @@ You need:
 - The application's **machine template** (the stored machine its template hash was computed from), and the emulator version it was built with;
 - Access to a **Cartesi Rollups Node database** that holds the application's inputs. `replay` (step 2) reads the inputs from the node's PostgreSQL database, given with `--database-connection` or the `CARTESI_DATABASE_CONNECTION` variable; it cannot rebuild them from the chain. If you cannot use the operator's node database, run your own node in reader mode (`CARTESI_FEATURE_CLAIM_SUBMISSION_ENABLED=false`) with the application registered (`cartesi-rollups-cli app register`, with `--prt` for a PRT application), and let it index and process the application's inputs up to the last accepted epoch.
 
-Only the proof generation (steps 2 and 3) needs that database. The on-chain steps need nothing but the contracts and an RPC endpoint; without a node database, pass the application's address, not its name, to `cartesi-rollups-cli`.
+Only the replay in step 2 needs that database: step 3 generates the proofs from the snapshot that the replay writes. The on-chain steps need nothing but the contracts and an RPC endpoint; without a node database, pass the application's address, not its name, to `cartesi-rollups-cli`.
 
 If no epoch of the application was ever accepted, the drive root is proven against the application's template hash, so the balances are those of the template, normally none. In that case there is usually nothing to withdraw, and deposits are returned with refunds (step 7).
 
@@ -28,7 +28,7 @@ This guide assumes the application already maintains its accounts drive in the l
 
 The on-chain steps (1, 4, 5, 6, and 7) can be run with either tool. Choose a tab in each step, and it applies to the others. Steps 2 and 3 use the machine tool either way. In the `cast` tabs, `<app-address>` is the application contract address, `<rpc-url>` is your base-layer RPC endpoint, and the private key is the guardian's (step 1) or your own (steps 4, 5, and 7).
 
-In the Cartesi CLI tabs, `cartesi-rollups-cli` sends to the RPC endpoint in `CARTESI_BLOCKCHAIN_HTTP_ENDPOINT` (or `--blockchain-http-endpoint`) and signs with the wallet set by the `CARTESI_AUTH_*` variables, the same way for every step:
+In the `cartesi-rollups-cli` tabs, the tool sends to the RPC endpoint in `CARTESI_BLOCKCHAIN_HTTP_ENDPOINT` (or `--blockchain-http-endpoint`) and signs with the wallet set by the `CARTESI_AUTH_*` variables, the same way for every step:
 
 - The default signer is a mnemonic: `CARTESI_AUTH_MNEMONIC`, with `CARTESI_AUTH_MNEMONIC_ACCOUNT_INDEX` to choose the account. To sign with a private key, set `CARTESI_AUTH_KIND=private_key` and `CARTESI_AUTH_PRIVATE_KEY`.
 - An application name, instead of an address, also needs `CARTESI_DATABASE_CONNECTION`.
@@ -41,7 +41,7 @@ In the Cartesi CLI tabs, `cartesi-rollups-cli` sends to the RPC endpoint in `CAR
 Signed by the guardian, freeze the application:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli foreclose <app-name-or-address>
@@ -127,7 +127,7 @@ The contracts accept other geometries and other output builders, but proving tho
 Record the accounts-drive root against the settled machine state. This is permissionless and only needs to happen once per foreclosed application:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli prove-drive-root <app-name-or-address> \
@@ -155,7 +155,7 @@ On success the contract stores the root and emits `AccountsDriveMerkleRootProved
 With the root anchored, withdraw the account:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli withdraw <app-name-or-address> \
@@ -182,7 +182,7 @@ The contract validates the account against the anchored root, builds the transfe
 ## Step 6: Verify
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 # the node indexes the on-chain Withdrawal event
@@ -221,7 +221,7 @@ With `--jsonrpc`, the CLI reads from the node's JSON-RPC API at `http://localhos
 Then send the refund:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli refund <app-name-or-address> <input-index> \

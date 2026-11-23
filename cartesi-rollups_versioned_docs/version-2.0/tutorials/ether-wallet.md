@@ -25,7 +25,7 @@ corepack enable pnpm
 Now, install [`viem`](https://viem.sh/) as a development dependency:
 
 ```bash
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the following, so that rolldown bundles viem into your application and only leaves out the `@cartesi/rollup` native addon:
@@ -192,6 +192,8 @@ The [`EtherPortal`](../api-reference/contracts/portals/EtherPortal.md) contract 
 
 :::note EtherPortal address
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `EtherPortal` address for your network into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the Ether to the application contract, where the wallet never credits it.
 :::
 
 ```typescript

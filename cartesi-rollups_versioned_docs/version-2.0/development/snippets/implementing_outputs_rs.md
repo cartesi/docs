@@ -1,4 +1,5 @@
 ```rust
+// Cargo.toml: ethers-core = "=2.0.14", hex = "=0.4.3" (json, hyper and tokio come with the Rust template)
 use json::{object, JsonValue};
 use std::env;
 use ethers_core::abi::{encode, Token};

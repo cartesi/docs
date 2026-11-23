@@ -69,7 +69,15 @@ Create a `withdrawal.json` describing the guardian and the accounts-drive layout
 }
 ```
 
-The example start index is the one `cartesi build` (emulator 0.22) gives the accounts drive declared in [Creating the accounts drive](../../api-reference/backend/emergency-withdrawal.md#creating-the-accounts-drive): it places that drive, the second flash drive after the root drive, at `0xa0000000`. Compute yours from your own build, as described below.
+The start index depends on your machine's drive layout, not only on the accounts drive: a larger root drive, for example, moves the accounts drive to a higher address. The example value, `20480`, is the one `cartesi build` (emulator 0.22) gives the accounts drive declared in [Creating the accounts drive](../../api-reference/backend/emergency-withdrawal.md#creating-the-accounts-drive) next to the default root drive: it places that drive, the second flash drive after the root drive, at `0xa0000000`. With `extra_size = "300Mb"` on the same root drive, the accounts drive moves to `0xc0000000` and the start index becomes `24576`.
+
+Do not copy the example value: when `cartesi.toml` declares an accounts drive (`accounts_drive = true`), `cartesi build` ends by printing the accounts drive's location and the withdrawal config derived from it, including a line you can use as is:
+
+```shell
+--withdrawal-config '{"guardian":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","log2_leaves_per_account":0,"log2_max_num_of_accounts":12,"accounts_drive_start_index":20480,"withdrawal_output_builder":"0xB4D253c7a110241561B3eD6d632846dF7d4e9Af7"}'
+```
+
+Copy `accounts_drive_start_index`, `log2_max_num_of_accounts` and `log2_leaves_per_account` from that line into `withdrawal.json`. The `guardian` and `withdrawal_output_builder` it prints are devnet defaults (devnet account 1 and `TestUsdWithdrawalOutputBuilder`) unless you set them under `[withdrawal]` in `cartesi.toml`; replace them with your own for any other network.
 
 :::warning Check the config against your machine
 Nothing on chain or in the node CLI checks that this config points at your template's accounts drive: deployment only checks that the drive fits in the machine's memory. A wrong value can make every withdrawal fail, or make withdrawals pay out balances that are not your application's ledger.

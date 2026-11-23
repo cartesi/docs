@@ -18,7 +18,7 @@ The primary requirements for building on Cartesi are:
 
 - Docker Desktop 4.x: The required tool to distribute the Cartesi Rollups framework and its dependencies.
 
-- Node and NPM: A JavaScript runtime needed to install Cartesi CLI and run various scripts. We recommend installing the **LTS version** to ensure best compatibility.
+- Node and NPM: A JavaScript runtime needed to install Cartesi CLI and run various scripts. Cartesi CLI 2.0.0-alpha.42 requires **Node.js 24 or later** (its `package.json` declares `"node": ">=24.0.0"`).
 
 - WSL2 and Ubuntu 24.04 LTS **(for Windows users only)**.
 
@@ -43,11 +43,11 @@ docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3 --install all
 
 ## Node and NPM
 
-To download the latest version of Node and NPM, visit [nodejs.org/en/download](https://nodejs.org/en/download).
+Cartesi CLI 2.0.0-alpha.42 requires Node.js 24 or later. To download Node and NPM, visit [nodejs.org/en/download](https://nodejs.org/en/download).
 
 After downloading, run the installer and follow the instructions to complete the installation.
 
-Verify the installation by running `node -v`, which will display the version of Node.js that was installed.
+Verify the installation by running `node -v`, which will display the version of Node.js that was installed: it must be `v24` or later.
 
 ## Cartesi CLI
 
@@ -84,6 +84,8 @@ Check the installed version with `cartesi --version`.
 
 :::note SDK image and emulator version
 Cartesi CLI 2.0.0-alpha.42 builds machines with the `cartesi/sdk:0.12.0-alpha.45` image by default, which ships rollups-node v2.0.0-alpha.14, Cartesi Machine emulator 0.22.0 and PRT 3.0.0-alpha.6. Machines built with an earlier CLI release (emulator 0.21) cannot be loaded by this node: rebuild and redeploy them. See [SDK Version](./advanced-configuration.md#sdk-version) to pin the SDK image in `cartesi.toml`.
+
+If a `cartesi-machine` executable is installed on your host, `cartesi build` uses it instead of the one in the SDK image, and it must be version 0.22: with an older one the build stops with `cartesi-machine 0.20.0 found, but ^0.22.0 is required` (with the version found). Upgrade it, or remove it from your `PATH` so that the CLI uses the SDK image.
 :::
 
 Cartesi CLI doctor is a diagnostic tool that declares whether your system is ready and set up for development.

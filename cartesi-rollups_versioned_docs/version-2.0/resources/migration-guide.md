@@ -25,7 +25,7 @@ This guide describes the current v2.0 release set: rollups-node `v2.0.0-alpha.14
 - Listens to voucher execution events. See [Execution event](#execution-event).
 - Checks if a voucher was executed. See [Execution check](#execution-check).
 - Uses inspect `GET /inspect/<payload>`. See [Inspect calls](#inspect-calls).
-- Uses `@cartesi/wagmi`, `@cartesi/viem`, or another TypeScript client. See [TypeScript applications](#typescript-applications).
+- Uses `@cartesi/wagmi`, `@cartesi/viem` (early 2.0 alpha clients), or another TypeScript client. See [TypeScript applications](#typescript-applications).
 
 :::note High-level frameworks
 If you use a framework such as Deroll, Python-Cartesi or Cartesapp (see [community tools](./community-tools.md)), check whether the version you use already implements these changes before rewriting backend or frontend code by hand. Deroll, for example, targets Rollups 2.0 in its `2.0.0-alpha` releases, while its 1.0.0 release targets Rollups 1.x.
@@ -423,11 +423,11 @@ Inspect reports are returned only in the response: the node does not store them.
 
 ## TypeScript applications
 
-v1.5 frontends typically called GraphQL directly, or used `@cartesi/viem` and `@cartesi/wagmi`. Those two packages are not updated for the v2.0 release set: their last releases target an earlier contracts release, so inputs and deposits sent with them go to addresses with no code on a current deployment.
+v1.5 frontends typically called GraphQL directly. Some frontends written for early 2.0 alphas used `@cartesi/viem` and `@cartesi/wagmi` (npm only has `2.0.0-alpha` versions of them). Those two packages are not updated for the current release set: their last releases target an earlier contracts release, so inputs and deposits sent with them go to addresses with no code on a current deployment.
 
 Use the packages from [cartesi/rollups-ts](https://github.com/cartesi/rollups-ts/tree/37b2cb38228e08d4a87d2f1c1f63c91e57743cb4) instead. They wrap the node's JSON-RPC API, the input box, the portals and output execution.
 
-| Role | v1.5 package | v2.0 package |
+| Role | Earlier package | Current package |
 | :-- | :-- | :-- |
 | viem client for the base layer and the node | `@cartesi/viem` | [`@cartesi/client@2.0.0-alpha.41`](https://github.com/cartesi/rollups-ts/tree/37b2cb38228e08d4a87d2f1c1f63c91e57743cb4/packages/client) |
 | React / wagmi hooks | `@cartesi/wagmi` | [`@cartesi/react@2.0.0-alpha.45`](https://github.com/cartesi/rollups-ts/tree/37b2cb38228e08d4a87d2f1c1f63c91e57743cb4/packages/react) |
