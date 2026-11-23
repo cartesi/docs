@@ -385,6 +385,9 @@ const config = {
           "1.5": {
             label: "1.5",
             path: "1.5",
+            // 1.5 is still the stable release (`latest` CLI on npm), so it
+            // gets no "unmaintained" banner although 2.0 alpha is the default
+            banner: "none",
           },
         },
         showLastUpdateTime: true,

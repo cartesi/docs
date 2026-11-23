@@ -6,14 +6,30 @@ import {
   useDocVersionSuggestions,
   useDocsPreferredVersion,
   useDocsVersion,
+  useVersions,
 } from "@docusaurus/plugin-content-docs/client";
 import { ThemeClassNames } from "@docusaurus/theme-common";
 
-function UnreleasedVersionLabel({ versionLabel }) {
+// The stable release that pre-release (unreleased) versions point to.
+const STABLE_VERSION_NAME = "1.5";
+
+function UnreleasedVersionLabel({ versionLabel, stableVersion, onStableClick }) {
   return (
     <>
-      This documentation is for Cartesi Rollups <b>{versionLabel}</b> release.
-      We recommend using this version for up-to-date documentation.
+      This documentation is for Cartesi Rollups <b>{versionLabel}</b>, a
+      pre-release that is still changing and is not ready for production use.
+      {stableVersion && (
+        <>
+          {" "}
+          For the current stable release, see{" "}
+          <b>
+            <Link to={stableVersion.path} onClick={onStableClick}>
+              Cartesi Rollups {stableVersion.label}
+            </Link>
+          </b>
+          .
+        </>
+      )}
     </>
   );
 }
@@ -51,6 +67,7 @@ function DocVersionBannerEnabled({ className, versionMetadata }) {
   const { savePreferredVersionName } = useDocsPreferredVersion(pluginId);
   const { latestDocSuggestion, latestVersionSuggestion } =
     useDocVersionSuggestions(pluginId);
+  const versions = useVersions(pluginId);
 
   const getVersionMainDoc = (version) =>
     version.docs.find((doc) => doc.id === version.mainDocId);
@@ -59,6 +76,9 @@ function DocVersionBannerEnabled({ className, versionMetadata }) {
     latestDocSuggestion ?? getVersionMainDoc(latestVersionSuggestion);
 
   const BannerLabel = BannerLabelComponents[versionMetadata.banner];
+  const stableVersion = versions.find(
+    (version) => version.name === STABLE_VERSION_NAME,
+  );
 
   return (
     <div
@@ -70,7 +90,17 @@ function DocVersionBannerEnabled({ className, versionMetadata }) {
       role="alert"
     >
       <div>
-        <BannerLabel versionLabel={versionMetadata.label} />
+        <BannerLabel
+          versionLabel={versionMetadata.label}
+          stableVersion={
+            stableVersion && stableVersion.name !== versionMetadata.version
+              ? stableVersion
+              : undefined
+          }
+          onStableClick={() =>
+            stableVersion && savePreferredVersionName(stableVersion.name)
+          }
+        />
       </div>
       {!versionMetadata.isLast && (
         <div className="margin-top--md">
