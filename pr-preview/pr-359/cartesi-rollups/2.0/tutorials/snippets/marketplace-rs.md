@@ -4,6 +4,7 @@
 use json::{object, JsonValue};
 use std::env;
 use ethers_core::abi::{encode, Token};
+use ethers_core::types::U256;
 use ethers_core::utils::id;
 use hex;
 
@@ -16,12 +17,12 @@ pub struct Storage {
     pub erc721_token: String,
     pub erc20_token: String,
     pub app_address: String,
-    pub list_price: u128,
-    pub listed_tokens: Vec<u128>,
+    pub list_price: U256,
+    pub listed_tokens: Vec<U256>,
 
-    pub users_erc20_token_balance: std::collections::HashMap<String, u128>,
-    pub user_erc721_token_balance: std::collections::HashMap<String, Vec<u128>>,
-    pub erc721_id_to_owner_address: std::collections::HashMap<u128, String>,
+    pub users_erc20_token_balance: std::collections::HashMap<String, U256>,
+    pub user_erc721_token_balance: std::collections::HashMap<String, Vec<U256>>,
+    pub erc721_id_to_owner_address: std::collections::HashMap<U256, String>,
 }
 
 impl Storage {
@@ -30,7 +31,7 @@ impl Storage {
         erc20_portal_address: String,
         erc721_token: String,
         erc20_token: String,
-        list_price: u128
+        list_price: U256
     ) -> Self {
         Storage{
             erc20_portal_address: erc20_portal_address.to_lowercase(),
@@ -46,25 +47,25 @@ impl Storage {
         }
     }
 
-    fn get_listed_tokens(&self) -> Vec<&u128> {
+    fn get_listed_tokens(&self) -> Vec<&U256> {
         self.listed_tokens.iter().collect()
     }
 
-    fn get_erc721_token_owner(&self, token_id: u128) -> Option<&String> {
+    fn get_erc721_token_owner(&self, token_id: U256) -> Option<&String> {
         self.erc721_id_to_owner_address.get(&token_id)
     }
 
-    fn get_user_erc20_token_balance(&self, user_address: &str) -> u128 {
-        *self.users_erc20_token_balance.get(&user_address.to_lowercase()).unwrap_or(&0)
+    fn get_user_erc20_token_balance(&self, user_address: &str) -> U256 {
+        self.users_erc20_token_balance.get(&user_address.to_lowercase()).copied().unwrap_or_default()
     }
 
-    fn increase_user_balance(&mut self, user_address: String, amount: u128) -> Result<(), String> {
-        let balance = self.users_erc20_token_balance.entry(user_address.to_lowercase()).or_insert(0);
-        *balance = balance.checked_add(amount).ok_or("Balance does not fit in u128")?;
+    fn increase_user_balance(&mut self, user_address: String, amount: U256) -> Result<(), String> {
+        let balance = self.users_erc20_token_balance.entry(user_address.to_lowercase()).or_insert_with(U256::zero);
+        *balance = balance.checked_add(amount).ok_or("Balance overflow")?;
         Ok(())
     }
 
-    fn deposit_erc721_token(&mut self, user_address: String, token_id: u128) {
+    fn deposit_erc721_token(&mut self, user_address: String, token_id: U256) {
         let zero_address = ZERO_ADDRESS.to_string();
         if self.get_erc721_token_owner(token_id) == Some(&zero_address) {
             self.change_erc721_token_owner(token_id, user_address, zero_address);
@@ -77,13 +78,13 @@ impl Storage {
         }
     }
 
-    fn list_token_for_sale(&mut self, token_id: u128) {
+    fn list_token_for_sale(&mut self, token_id: U256) {
         if !self.listed_tokens.contains(&token_id) {
             self.listed_tokens.push(token_id);
         }
     }
 
-    fn reduce_user_balance(&mut self, user_address: &str, amount: u128) -> Result<(), String> {
+    fn reduce_user_balance(&mut self, user_address: &str, amount: U256) -> Result<(), String> {
         let balance = self.get_user_erc20_token_balance(user_address);
         if balance < amount {
             return Err(format!("User {} has insufficient balance", user_address));
@@ -92,7 +93,7 @@ impl Storage {
         Ok(())
     }
 
-    fn change_erc721_token_owner(&mut self, token_id: u128, new_owner: String, old_owner: String) {
+    fn change_erc721_token_owner(&mut self, token_id: U256, new_owner: String, old_owner: String) {
        if let Some(owner) =  self.erc721_id_to_owner_address.get_mut(&token_id) {
             *owner = new_owner.clone();
        }
@@ -106,7 +107,7 @@ impl Storage {
         }
     }
 
-    fn purchase_erc721_token(&mut self, buyer_address: &str, token_id: u128) -> Result<(), String> {
+    fn purchase_erc721_token(&mut self, buyer_address: &str, token_id: U256) -> Result<(), String> {
         if !self.listed_tokens.contains(&token_id) {
             return Err(format!("Token {} with id {} is not for sale", self.erc721_token, token_id));
         }
@@ -123,7 +124,7 @@ impl Storage {
     }
 }
 
-fn handle_erc20_deposit(depositor_address: String, amount_deposited: u128, token_address: String, storage: &mut Storage) -> Result<(), String> {
+fn handle_erc20_deposit(depositor_address: String, amount_deposited: U256, token_address: String, storage: &mut Storage) -> Result<(), String> {
     if token_address.to_lowercase() != storage.erc20_token {
         return Err("Unsupported token deposited".into());
     }
@@ -132,7 +133,7 @@ fn handle_erc20_deposit(depositor_address: String, amount_deposited: u128, token
     Ok(())
 }
 
-async fn handle_erc721_deposit(depositor_address: String, token_id: u128, token_address: String, storage: &mut Storage) -> Result<(), String> {
+async fn handle_erc721_deposit(depositor_address: String, token_id: U256, token_address: String, storage: &mut Storage) -> Result<(), String> {
     if token_address.to_lowercase() != storage.erc721_token {
         return Err("Unsupported token deposited".into());
     }
@@ -150,12 +151,12 @@ fn extract_field<'a>(user_input: &'a JsonValue, field: &str) -> Result<&'a str, 
 }
 
 // Parses a decimal string, or a 0x-prefixed hex string (as BigInt() does in JavaScript)
-fn parse_token_id(value: &str) -> Result<u128, String> {
+fn parse_token_id(value: &str) -> Result<U256, String> {
     let parsed = match value.strip_prefix("0x") {
-        Some(hex_digits) => u128::from_str_radix(hex_digits, 16),
-        None => value.parse::<u128>(),
+        Some(hex_digits) => U256::from_str_radix(hex_digits, 16).ok(),
+        None => U256::from_dec_str(value).ok(),
     };
-    parsed.map_err(|_| format!("Cannot convert {} to an integer", value))
+    parsed.ok_or_else(|| format!("Cannot convert {} to an integer", value))
 }
 
 async fn handle_purchase_token(sender: &str, user_input: JsonValue, storage: &mut Storage) -> Result<(), String> {
@@ -168,10 +169,10 @@ async fn handle_purchase_token(sender: &str, user_input: JsonValue, storage: &mu
     let args = vec![
         Token::Address(storage.app_address.parse().map_err(|_| "Invalid application address")?),
         Token::Address(sender.parse().map_err(|_| "Invalid buyer address")?),
-        Token::Uint(token_id.into()),
+        Token::Uint(token_id),
     ];
     let function_sig = "transferFrom(address,address,uint256)";
-    let value: u128 = 0;
+    let value: u8 = 0;
     let selector = &id(function_sig)[..4];
     let encoded_args = encode(&args);
 
@@ -277,7 +278,7 @@ pub async fn handle_inspect(
         Some("get_token_owner") => {
             // the token ID can be a JSON number or a string
             let token_id = match payload_json["token_id"].as_u64() {
-                Some(number) => u128::from(number),
+                Some(number) => U256::from(number),
                 None => match parse_token_id(payload_json["token_id"].as_str().unwrap_or("")) {
                     Ok(token_id) => token_id,
                     Err(error) => {
@@ -301,7 +302,7 @@ pub async fn handle_inspect(
     Ok("accept")
 }
 
-pub fn token_deposit_parse(payload: &str) -> Result<(String, String, u128), String> {
+pub fn token_deposit_parse(payload: &str) -> Result<(String, String, U256), String> {
     // ERC-20 and ERC-721 deposits start with the same packed fields:
     // token (20 bytes), sender (20 bytes), amount or token ID (32 bytes)
     let hexstr = payload.strip_prefix("0x").unwrap_or(payload);
@@ -311,14 +312,9 @@ pub fn token_deposit_parse(payload: &str) -> Result<(String, String, u128), Stri
     }
     let token = &bytes[0..20];
     let receiver = &bytes[20..40];
-    let amount_be = &bytes[40..72];
-
-    if amount_be[..16].iter().any(|&b| b != 0) {
-        return Err("amount too large for u128".into());
-    }
-    let mut lo = [0u8; 16];
-    lo.copy_from_slice(&amount_be[16..]);
-    let amount = u128::from_be_bytes(lo);
+    // a uint256: every value the portal accepts fits, so no deposit is
+    // rejected after the portal has already moved the asset
+    let amount = U256::from_big_endian(&bytes[40..72]);
 
     Ok((
         format!("0x{}", hex::encode(token)),
@@ -336,7 +332,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let erc20_portal_address = String::from("0x3332DE61a8BB9aC84893b2f552Fe81C9a6dC5419");
     let erc20_token = String::from("0x86EA17052C8e335Ad830B54EF566274EAB46B852");
     let erc721_token = String::from("0x0761b8e3aB06F458632974393C48765E6Ddc61bB");
-    let list_price: u128 = 100_000_000_000_000_000_000;
+    // 100 tokens with 18 decimals
+    let list_price = U256::exp10(20);
     let mut storage = Storage::new(erc721_portal_address, erc20_portal_address, erc721_token, erc20_token, list_price);
 
     let mut status = "accept";

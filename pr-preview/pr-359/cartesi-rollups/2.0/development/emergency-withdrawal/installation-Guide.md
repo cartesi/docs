@@ -25,12 +25,15 @@ sudo apt-get install ./machine-emulator_${ARCH}.deb
 
 ### macOS
 
-Install with Homebrew:
+Install with Homebrew, from the Cartesi tap:
 
 ```sh
+brew trust cartesi/tap
 brew install cartesi/tap/cartesi-machine
 cartesi-machine --version
 ```
+
+Recent Homebrew versions refuse to load formulae from a third-party tap until you trust it, and stop with `Refusing to load formula … from untrusted tap cartesi/tap`. `brew trust cartesi/tap` trusts every formula of the tap; to trust only what this guide installs, run `brew trust --formula` with each formula the error names instead. On an older Homebrew without the `trust` command, skip that line.
 
 Homebrew always installs the tap's current emulator release and cannot install an older version of this formula. The tap ships 0.22.0 since [this formula revision](https://github.com/cartesi/homebrew-tap/blob/aef3af203d5bb93a803402dfad0008bf9f96f00b/Formula/cartesi-machine.rb). If `cartesi-machine --version` reports a version other than 0.22.x, uninstall it (`brew uninstall cartesi-machine cartesi-machine-emulator`) and build v0.22.0 from source as described below.
 
@@ -43,7 +46,7 @@ The recovery flow uses two command-line tools that ship together with the Cartes
 - **`cartesi-rollups-cli`** sends the on-chain transactions (foreclose, anchor the drive root, withdraw) and reads withdrawals;
 - **`cartesi-rollups-machine-tool`** reproduces the settled machine state (`replay`) and generates the accounts-drive proofs (`prove accounts-drive`).
 
-The node releases publish prebuilt packages only as Debian `.deb` files (amd64 and arm64). On macOS, and on other systems, you build the tools from source.
+The node releases publish prebuilt packages only as Debian `.deb` files (amd64 and arm64). On macOS, install them with Homebrew or build them from source.
 
 ### Linux (Debian or Ubuntu, amd64 or arm64)
 
@@ -64,7 +67,18 @@ sudo cp out/usr/bin/cartesi-rollups-cli out/usr/bin/cartesi-rollups-machine-tool
 
 ### macOS
 
-Build the tools from source. You need Go >= 1.27.3 and GNU Make >= 3.81. Install Go with Homebrew (macOS already ships GNU Make 3.81):
+Install the node with Homebrew, from the same Cartesi tap as the emulator (this installs all node binaries, including both tools):
+
+```sh
+brew install cartesi/tap/cartesi-rollups-node
+cartesi-rollups-cli --version
+```
+
+As with the emulator, Homebrew installs the tap's current release: the tap ships v2.0.0-alpha.14 since [this formula revision](https://github.com/cartesi/homebrew-tap/blob/08511ac81316caaef9d57fe29817781c99952477/Formula/cartesi-rollups-node.rb), with prebuilt bottles for Apple silicon on macOS 15 and 26; on other macOS versions Homebrew builds it from source. If another copy of the tools comes first in your `PATH`, Homebrew warns that its executables are shadowed: `which -a cartesi-rollups-cli` lists every copy, and the one listed first is the one that runs, so remove the other copy or put the Homebrew `bin` directory first. If `cartesi-rollups-cli --version` does not report `2.0.0-alpha.14`, use the build from source below.
+
+#### Build from source
+
+You need Go >= 1.27.3 and GNU Make >= 3.81. Install Go with Homebrew (macOS already ships GNU Make 3.81):
 
 ```sh
 brew install go

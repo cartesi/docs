@@ -25,7 +25,7 @@ corepack enable pnpm
 Now, install [`viem`](https://viem.sh/) as a development dependency:
 
 ```bash
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the following, so that rolldown bundles viem into your application and only leaves out the `@cartesi/rollup` native addon:
@@ -240,6 +240,8 @@ The [`Erc20Portal`](../api-reference/contracts/portals/Erc20Portal.md) contract 
 
 :::note Erc20Portal address
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `Erc20Portal` address for your network into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the tokens to the application contract, where the wallet never credits them.
 :::
 
 ```typescript
@@ -466,5 +468,5 @@ The local explorer is then available at `http://localhost:6751/explorer` (same p
 You can execute your vouchers via the explorer to complete the withdrawal. A voucher becomes executable only after [its epoch](../api-reference/backend/vouchers.md#epoch-configuration) closes and the epoch's claim is accepted on-chain; until then, execution reverts.
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/erc-20-token-wallet)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/erc-20-token-wallet)!
 :::

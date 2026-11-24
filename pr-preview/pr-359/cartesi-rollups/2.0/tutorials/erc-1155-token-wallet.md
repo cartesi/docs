@@ -14,12 +14,12 @@ First, set up your Cartesi project as described in the [Ether wallet tutorial](.
 ```bash
 cartesi create erc-1155-token-wallet --template typescript
 cd erc-1155-token-wallet
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the configuration shown in the [Ether wallet tutorial](./ether-wallet.md#setting-up-the-project), which sets `external: ["@cartesi/rollup"]`.
 
-Single deposits use packed fields (`token`, `sender`, `tokenId`, `value`) with an optional standard-ABI tail; batch deposits use packed `token` and `sender` followed by ABI-encoded `tokenIds`, `values`, and optional data fields. See [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` or `safeBatchTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
+Single deposits start with 104 packed bytes (`token`, `sender`, `tokenId`, `value`), followed by the standard ABI encoding of the `baseLayerData` and `execLayerData` byte arrays; batch deposits use packed `token` and `sender` followed by the ABI encoding of `tokenIds`, `values`, `baseLayerData` and `execLayerData`. The data fields are always encoded, even when empty: a single deposit without extra data still carries 128 bytes after the packed fields. See [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` or `safeBatchTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
 
 ## Building the ERC1155 wallet
 
@@ -294,6 +294,8 @@ Create `src/index.ts` to wire deposits from both portals and user operations sen
 
 :::note Portal addresses
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `Erc1155SinglePortal` and `Erc1155BatchPortal` addresses into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the tokens to the application contract, where the wallet never credits them.
 :::
 
 ```typescript
@@ -595,19 +597,19 @@ Non-interactive examples (from project root):
 
 ```bash
 cartesi send --encoding string \
-  '{"operation":"transfer","mode":"single","erc1155":"0xTokenAddress","to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","tokenId":"1","amount":"5"}' \
+  '{"operation":"transfer","mode":"single","erc1155":"0xAaE893D28b7645B5E09bc16688dddd451aC89C19","to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","tokenId":"1","amount":"5"}' \
   --project-name erc-1155-token-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
 ```bash
 cartesi send --encoding string \
-  '{"operation":"withdraw","mode":"batch","erc1155":"0xTokenAddress","tokenIds":["1","2"],"amounts":["5","10"]}' \
+  '{"operation":"withdraw","mode":"batch","erc1155":"0xAaE893D28b7645B5E09bc16688dddd451aC89C19","tokenIds":["1","2"],"amounts":["5","10"]}' \
   --project-name erc-1155-token-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
-Replace `0xTokenAddress` with `TestMultiToken` from `cartesi address-book`. Both commands send from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`), the account that made the deposits above, so the wallet debits that account. If you pass `--from` to send from another account, the application debits that account instead, and rejects the input with a report when it does not hold the tokens in the wallet.
+`0xAaE893D28b7645B5E09bc16688dddd451aC89C19` is `TestMultiToken` on the CLI devnet (see `cartesi address-book`). Both commands send from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`), the account that made the deposits above, so the wallet debits that account. If you pass `--from` to send from another account, the application debits that account instead, and rejects the input with a report when it does not hold the tokens in the wallet.
 
 ### Using the explorer
 
@@ -618,3 +620,7 @@ cartesi run --services explorer
 ```
 
 The local explorer is at `http://localhost:6751/explorer` (see [running an application](../development/running-an-application.md)).
+
+:::info Repo Link
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/erc-1155-token-wallet)!
+:::

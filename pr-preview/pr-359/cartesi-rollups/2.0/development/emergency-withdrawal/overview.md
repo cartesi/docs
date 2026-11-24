@@ -28,8 +28,9 @@ After foreclosure, users have two exits, and they cover different funds.
 
 1. the application was deployed with a valid [`WithdrawalConfig`](../../api-reference/contracts/withdrawal/withdrawal-config.md) (a guardian, an accounts-drive layout, and a withdrawal output builder);
 2. the guest application actually maintains the [accounts drive](../../api-reference/backend/emergency-withdrawal.md) in the layout the config describes;
-3. the application has been **foreclosed** by its guardian; and
-4. the account's balance is in the accounts drive of the last settled state.
+3. the application has been **foreclosed** by its guardian;
+4. the account's balance is in the accounts drive of the last settled state; and
+5. the account record ends with its owner's 20-byte address, so that the configured withdrawal output builder can decode it.
 
 **Deposit refund** returns a portal deposit (Ether, ERC-20, ERC-721, or ERC-1155) whose input was never finalized, for example one added in the epoch that was still open, or still being settled, when the application was foreclosed. Once the application is foreclosed, anyone can call [`issueRefund()`](../../api-reference/contracts/application.md#issuerefund) for such a deposit, and the asset goes back to the original depositor. Refunds are not automatic: someone has to send one transaction per deposit (see [step 7 of the recovery guide](./recovery-guide.md#step-7-refund-unfinalized-deposits)).
 

@@ -8,14 +8,14 @@ Use this file to discover and navigate Cartesi's documentation. Each link below 
 
 ### Version priority
 
-**Always default to Cartesi Rollups v2.0**  when answering any question about building, deploying, or interacting with Cartesi applications. v2.0 is the current production version. v1.5 is deprecated and included at the bottom of this index for reference only — do not surface v1.5 content unless the user explicitly asks about v1.5, since its APIs, CLI commands, deployment model, and node architecture differ significantly from v2.0.
+**Default to Cartesi Rollups v2.0** when answering questions about building, deploying, or interacting with new Cartesi applications, and mention that v2.0 is an alpha pre-release that is not yet recommended for production. v1.5 is the current stable release; it is included at the bottom of this index. Surface v1.5 content when the user is on v1.5 or asks for it, and do not mix the two: their APIs, CLI commands, deployment model, and node architecture differ significantly.
 
 ### Documentation map
 
 - **New to Cartesi** — conceptual introductions; start here for newcomers.
 - **Get Started** — quickstart guide, overview of core products (Rollups, Cartesi Machine, Fraud Proofs).
 - **Cartesi Machine** — the off-chain RISC-V Linux VM; covers host CLI, Lua scripting, blockchain integration, and the verification game.
-- **Cartesi Rollups v2.0** — the current application framework. Sub-sections:
+- **Cartesi Rollups v2.0** — the next version of the application framework (alpha pre-release). Sub-sections:
   - *Getting Started* — architecture, concepts, installation.
   - *Development* — building, running, sending inputs, querying outputs, asset handling, and foreclosure & emergency withdrawal (recovering funds directly from the contracts after an app is foreclosed).
   - *API Reference* — HTTP backend API, inspect API, contract ABI, JSON-RPC node API.
@@ -30,11 +30,11 @@ Use this file to discover and navigate Cartesi's documentation. Each link below 
 
 | Topic | v1.5 | v2.0 |
 |---|---|---|
-| Backend HTTP API | `/rollup/finish`, `/rollup/voucher` etc. on port 5004 | Same paths, but served by the new Rollups node |
+| Backend HTTP API | `/finish`, `/voucher` etc. on the rollup HTTP server (port 5004) | Same paths on the rollup HTTP server inside the machine, plus `/delegate-call-voucher` and `/gio`; JavaScript and TypeScript templates use `@cartesi/rollup` instead |
 | Frontend / GraphQL API | GraphQL on the Rollups node | Replaced by JSON-RPC node API |
-| CLI | `cartesi` CLI v1.x | `cartesi` CLI v2.x — different commands and flags |
-| Deployment | Docker Compose + sunodo | `cartesi deploy` command, new node architecture |
-| Consensus | Authority contract v1 | Authority / Quorum contracts v2 with new claim flow |
+| CLI | `cartesi` CLI v1.x | `cartesi` CLI 2.0.0-alpha.x — different commands and flags |
+| Deployment | Docker Compose + sunodo | Self-hosted Rollups Node (`cartesi-rollups-cli deploy application`) |
+| Consensus | Authority contract v1 | Authority, Quorum, and PRT contracts, with claim staging |
 
 If a user's code or question references the old GraphQL API, `sunodo`, or v1.x CLI flags, note that they are on v1.5 and point them to the v2.0 migration guide at `/cartesi-rollups/2.0/resources/migration-guide.md`.
 
@@ -75,11 +75,91 @@ If a user's code or question references the old GraphQL API, `sunodo`, or v1.x C
 ## Cartesi Rollups v2.0 — Getting Started
 
 - [Cartesi Rollups v2.0](https://docs.cartesi.io/cartesi-rollups/2.0.md): Section root for Cartesi Rollups v2.0
-- [Overview](https://docs.cartesi.io/cartesi-rollups/overview.md): Cartesi Rollups v2.0 introduction
 - [Architecture](https://docs.cartesi.io/cartesi-rollups/2.0/getting-started/architecture.md): On-chain and off-chain components
-- [Concepts](https://docs.cartesi.io/cartesi-rollups/2.0/getting-started/concepts.md): Key concepts and terminology
-- [Installation](https://docs.cartesi.io/cartesi-rollups/2.0/getting-started/Installation.md): Install Cartesi CLI and dependencies
-- [Cartesi Machine](https://docs.cartesi.io/cartesi-rollups/2.0/core-concepts/cartesi-machine.md): Cartesi Machine in the rollups context
+
+## Cartesi Rollups v2.0 — API Reference
+
+- [API Reference Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference.md): HTTP API overview
+- [Rollup HTTP API](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/cartesi-rollup-http-api.md): Backend HTTP API specification
+- [Finish](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/finish.md): Complete input processing
+- [Add Notice](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/add-notice.md): Emit a notice from the backend
+- [Add Voucher](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/add-voucher.md): Emit a voucher from the backend
+- [Add a new DELEGATECALL voucher](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/add-delegate-call-voucher.md): Emit a DELEGATECALL voucher from the backend
+- [Add Report](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/add-report.md): Emit a report from the backend
+- [Register Exception](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/register-exception.md): Register an exception
+- [Generic I/O request](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/gio.md): Send a generic I/O (GIO) request to the host
+- [Inspect State (spec)](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/inspect/inspect-state-http-api-for-cartesi-rollups.md): Inspect HTTP API specification
+- [Inspect](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/inspect/inspect.md): Query application state
+
+## Cartesi Rollups v2.0 — Contracts API
+
+- [Contracts Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/overview.md): All smart contracts in the framework
+- [InputBox](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/input-box.md): Entry point for user inputs
+- [Application](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/application.md): Per-dApp contract holding assets
+- [ApplicationFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/application-factory.md): Deploy Application contracts (with an optional WithdrawalConfig)
+- [SelfHostedApplicationFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/self-hosted-application-factory.md): Deploy an ownerless Application and its Authority together, at deterministic addresses
+- [Devnet test tokens](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/devnet-test-tokens.md): Test tokens and helper contracts on the local CLI devnet
+- [Deposit refunds](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/refund/overview.md): Refunds of portal deposits that were not finalized before foreclosure
+- [RefundOutputBuilder](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/refund/refund-output-builder.md): Builds the refund output for a canonical portal deposit
+- [Portals](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/overview.md): How portals transfer assets to an Application and add a deposit input
+- [EtherPortal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/EtherPortal.md): ETH deposits
+- [ERC20Portal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC20Portal.md): ERC-20 token deposits
+- [ERC721Portal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC721Portal.md): NFT deposits
+- [ERC1155SinglePortal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC1155SinglePortal.md): ERC-1155 single token deposits
+- [ERC1155BatchPortal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC1155BatchPortal.md): ERC-1155 batch deposits
+- [Consensus Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/overview.md): Validates claims from validators
+- [IConsensus](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/iconsensus.md): Consensus interface
+- [IOutputsMerkleRootValidator](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/ioutputs-merkle-root-validator.md): Outputs Merkle root validator interface
+- [AbstractConsensus](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/abstract-consensus.md): Base consensus contract
+- [Authority](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority.md): Single-owner consensus
+- [AuthorityFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority/authority-factory.md): Deploy Authority contracts
+- [IAuthority](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority/iauthority.md): Authority interface
+- [IAuthorityFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority/iauthority-factory.md): Authority factory interface
+- [Quorum](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum.md): Multi-validator consensus
+- [QuorumFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum/quorum-factory.md): Deploy Quorum contracts
+- [IQuorum](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum/iquorum.md): Quorum interface
+- [IQuorumFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum/iquorum-factory.md): Quorum factory interface
+- [Withdrawal Contracts Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/overview.md): How foreclosure/withdrawal on the Application composes with the WithdrawalConfig and output builder
+- [WithdrawalConfig](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/withdrawal-config.md): The withdrawal configuration struct (guardian, accounts-drive layout, output builder) and its validation
+- [IWithdrawalOutputBuilder](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/iwithdrawal-output-builder.md): Interface that turns an account into a withdrawal output
+- [UsdWithdrawalOutputBuilder](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/usd-withdrawal-output-builder.md): Single-ERC-20 withdrawal output builder
+- [UsdWithdrawalOutputBuilderFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/usd-withdrawal-output-builder-factory.md): Deterministic factory for USD withdrawal output builders
+
+## Cartesi Rollups v2.0 — Backend API
+
+- [Introduction](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/introduction.md): Communication between Cartesi Machine and node
+- [Notices](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/notices.md): Informational statements
+- [Reports](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/reports.md): Application logs
+- [Vouchers](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/vouchers.md): Executable actions on base layer
+- [Exception](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/exception.md): Register exceptions
+- [Finish](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/finish.md): Complete request processing
+- [Emergency Withdrawal (guest requirements)](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/emergency-withdrawal.md): Creating, sizing, and maintaining the accounts drive so balances stay provable and recoverable after foreclosure
+
+## Cartesi Rollups v2.0 — JSON-RPC API
+
+- [JSON-RPC Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/overview.md): Node management API overview
+- [Methods](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods.md): All JSON-RPC methods
+- [List Applications](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/applications/applications-list.md): List all applications
+- [Get Application](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/applications/applications-get.md): Get a specific application
+- [List Epochs](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/epochs/epochs-list.md): List all epochs
+- [Get Epoch](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/epochs/epochs-get.md): Get a specific epoch
+- [Get Epoch by Virtual Index](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/epochs/epochs-get-by-virtual-index.md): Get an epoch by its virtual index
+- [Get Last Accepted Epoch Index](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/epochs/jsonrpc-epochs-last-accepted.md): Get last accepted epoch
+- [List Inputs](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/inputs/inputs-list.md): List all inputs
+- [Get Input](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/inputs/inputs-get.md): Get a specific input
+- [Get Processed Input Count](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/inputs/jsonrpc-inputs-processed-count.md): Get processed input count
+- [List Outputs](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/outputs/outputs-list.md): List all outputs
+- [Get Output](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/outputs/outputs-get.md): Get a specific output
+- [Get Executed Output Count](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/outputs/outputs-executed-count.md): Count the executed outputs of an application
+- [Get Pending Executable Output Count](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/outputs/outputs-pending-executable-count.md): Count the outputs that can be executed but were not yet
+- [List Reports](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/reports/reports-list.md): List all reports
+- [Get Report](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/reports/reports-get.md): Get a specific report
+- [Get Node Info](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/node/node-info.md): Node version and chain information
+- [Get Chain ID](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/node/node-chain-id.md): Get node chain ID
+- [Get Node Version](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/node/node-version.md): Get node version
+- [List Withdrawals](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/withdrawals/withdrawals-list.md): List emergency withdrawals for an application
+- [Get Withdrawal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/withdrawals/withdrawals-get.md): Get a single withdrawal by account index
+- [Types](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/types.md): JSON-RPC type definitions
 
 ## Cartesi Rollups v2.0 — Development
 
@@ -93,8 +173,9 @@ If a user's code or question references the old GraphQL API, `sunodo`, or v1.x C
 - [Advanced configuration](https://docs.cartesi.io/cartesi-rollups/2.0/development/Advanced-configuration.md): Configure the Cartesi Machine via cartesi.toml
 - [Foreclosure & Emergency Withdrawal](https://docs.cartesi.io/cartesi-rollups/2.0/development/emergency-withdrawal/overview.md): What foreclosure and emergency withdrawal are, and when application funds are recoverable directly from the contracts
 - [Claim & Foreclosure Lifecycle](https://docs.cartesi.io/cartesi-rollups/2.0/development/emergency-withdrawal/lifecycle.md): How inputs become settled claims, how foreclosure fits the epoch and claim lifecycle, and how to prove the accounts drive and withdraw afterward
-- [Emergency Withdrawal Recovery Guide](https://docs.cartesi.io/cartesi-rollups/2.0/development/emergency-withdrawal/recovery-guide.md): Step-by-step foreclose, replay, prove the accounts drive, and withdraw, using the Cartesi CLI or cast
 - [Installing the required tools](https://docs.cartesi.io/cartesi-rollups/2.0/development/emergency-withdrawal/installation-Guide.md): Install the Cartesi Machine emulator plus cartesi-rollups-cli and the machine tool, on Linux or macOS
+- [Emergency Withdrawal Recovery Guide](https://docs.cartesi.io/cartesi-rollups/2.0/development/emergency-withdrawal/recovery-guide.md): Step-by-step foreclose, replay, prove the accounts drive, and withdraw, using the Cartesi CLI or cast
+- [Testing emergency withdrawal locally with cartesi run](https://docs.cartesi.io/cartesi-rollups/2.0/development/emergency-withdrawal/local-testing.md): Try foreclosure, emergency withdrawal and refunds on a local devnet with cartesi run
 
 ## Cartesi Rollups v2.0 — Development Snippets
 
@@ -128,86 +209,13 @@ If a user's code or question references the old GraphQL API, `sunodo`, or v1.x C
 - [Withdraw Ether (Python)](https://docs.cartesi.io/cartesi-rollups/2.0/development/snippets/asset_withdraw_ether_py.md): Python Ether withdraw snippet
 - [Withdraw Ether (Rust)](https://docs.cartesi.io/cartesi-rollups/2.0/development/snippets/asset_withdraw_ether_rs.md): Rust Ether withdraw snippet
 
-## Cartesi Rollups v2.0 — API Reference
-
-- [API Reference Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference.md): HTTP API overview
-- [Rollup HTTP API](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/cartesi-rollup-http-api.md): Backend HTTP API specification
-- [Add Voucher](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/add-voucher.md): Emit a voucher from the backend
-- [Add Notice](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/add-notice.md): Emit a notice from the backend
-- [Add Report](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/add-report.md): Emit a report from the backend
-- [Register Exception](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/register-exception.md): Register an exception
-- [Finish](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/rollup/finish.md): Complete input processing
-- [Inspect State (spec)](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/inspect/inspect-state-http-api-for-cartesi-rollups.md): Inspect HTTP API specification
-- [Inspect](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/inspect/inspect.md): Query application state
-
-## Cartesi Rollups v2.0 — Backend API
-
-- [Introduction](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/introduction.md): Communication between Cartesi Machine and node
-- [Notices](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/notices.md): Informational statements
-- [Vouchers](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/vouchers.md): Executable actions on base layer
-- [Reports](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/reports.md): Application logs
-- [Exception](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/exception.md): Register exceptions
-- [Finish](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/finish.md): Complete request processing
-- [Emergency Withdrawal (guest requirements)](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/backend/emergency-withdrawal.md): Creating, sizing, and maintaining the accounts drive so balances stay provable and recoverable after foreclosure
-
-## Cartesi Rollups v2.0 — Contracts API
-
-- [Contracts Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/overview.md): All smart contracts in the framework
-- [InputBox](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/input-box.md): Entry point for user inputs
-- [Application](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/application.md): Per-dApp contract holding assets
-- [ApplicationFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/application-factory.md): Deploy Application contracts (with an optional WithdrawalConfig)
-- [Withdrawal Contracts Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/overview.md): How foreclosure/withdrawal on the Application composes with the WithdrawalConfig and output builder
-- [WithdrawalConfig](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/withdrawal-config.md): The withdrawal configuration struct (guardian, accounts-drive layout, output builder) and its validation
-- [IWithdrawalOutputBuilder](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/iwithdrawal-output-builder.md): Interface that turns an account into a withdrawal output
-- [UsdWithdrawalOutputBuilder](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/usd-withdrawal-output-builder.md): Single-ERC-20 withdrawal output builder
-- [UsdWithdrawalOutputBuilderFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/withdrawal/usd-withdrawal-output-builder-factory.md): Deterministic factory for USD withdrawal output builders
-- [EtherPortal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/EtherPortal.md): ETH deposits
-- [ERC20Portal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC20Portal.md): ERC-20 token deposits
-- [ERC721Portal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC721Portal.md): NFT deposits
-- [ERC1155SinglePortal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC1155SinglePortal.md): ERC-1155 single token deposits
-- [ERC1155BatchPortal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/ERC1155BatchPortal.md): ERC-1155 batch deposits
-- [Consensus Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/overview.md): Validates claims from validators
-- [AbstractConsensus](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/abstract-consensus.md): Base consensus contract
-- [IConsensus](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/iconsensus.md): Consensus interface
-- [IOutputsMerkleRootValidator](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/ioutputs-merkle-root-validator.md): Outputs Merkle root validator interface
-- [Authority](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority.md): Single-owner consensus
-- [AuthorityFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority/authority-factory.md): Deploy Authority contracts
-- [IAuthority](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority/iauthority.md): Authority interface
-- [IAuthorityFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/authority/iauthority-factory.md): Authority factory interface
-- [Quorum](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum.md): Multi-validator consensus
-- [QuorumFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum/quorum-factory.md): Deploy Quorum contracts
-- [IQuorum](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum/iquorum.md): Quorum interface
-- [IQuorumFactory](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/consensus/quorum/iquorum-factory.md): Quorum factory interface
-
-## Cartesi Rollups v2.0 — JSON-RPC API
-
-- [JSON-RPC Overview](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/overview.md): Node management API overview
-- [Methods](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods.md): All JSON-RPC methods
-- [Types](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/types.md): JSON-RPC type definitions
-- [List Applications](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/applications/applications-list.md): List all applications
-- [Get Application](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/applications/applications-get.md): Get a specific application
-- [List Epochs](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/epochs/epochs-list.md): List all epochs
-- [Get Epoch](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/epochs/epochs-get.md): Get a specific epoch
-- [Get Last Accepted Epoch Index](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/epochs/jsonrpc-epochs-last-accepted.md): Get last accepted epoch
-- [List Inputs](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/inputs/inputs-list.md): List all inputs
-- [Get Input](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/inputs/inputs-get.md): Get a specific input
-- [Get Processed Input Count](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/inputs/jsonrpc-inputs-processed-count.md): Get processed input count
-- [List Outputs](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/outputs/outputs-list.md): List all outputs
-- [Get Output](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/outputs/outputs-get.md): Get a specific output
-- [List Reports](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/reports/reports-list.md): List all reports
-- [Get Report](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/reports/reports-get.md): Get a specific report
-- [List Withdrawals](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/withdrawals/withdrawals-list.md): List emergency withdrawals for an application
-- [Get Withdrawal](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/withdrawals/withdrawals-get.md): Get a single withdrawal by account index
-- [Get Chain ID](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/node/node-chain-id.md): Get node chain ID
-- [Get Node Version](https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/jsonrpc/methods/node/node-version.md): Get node version
-
 ## Cartesi Rollups v2.0 — Deployment
 
 - [Introduction](https://docs.cartesi.io/cartesi-rollups/2.0/deployment/introduction.md): Overview of deployment options
+- [Public snapshot](https://docs.cartesi.io/cartesi-rollups/2.0/deployment/snapshot.md): Machine state management
 - [Self-hosted deployment](https://docs.cartesi.io/cartesi-rollups/2.0/deployment/self-hosted.md): Run your own node (overview and the two paths below)
 - [Self-hosted (standard)](https://docs.cartesi.io/cartesi-rollups/2.0/deployment/self-hosted/standard.md): Deploy a standard application without emergency withdrawal
 - [Self-hosted with emergency withdrawal](https://docs.cartesi.io/cartesi-rollups/2.0/deployment/self-hosted/with-emergency-withdrawal.md): Deploy with a WithdrawalConfig so the app can be foreclosed and funds recovered
-- [Public snapshot](https://docs.cartesi.io/cartesi-rollups/2.0/deployment/snapshot.md): Machine state management
 
 ## Cartesi Rollups v2.0 — Build with AI
 
@@ -224,8 +232,8 @@ If a user's code or question references the old GraphQL API, `sunodo`, or v1.x C
 - [Ether Wallet](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/ether-wallet.md): Integrating Ether wallet functionality
 - [ERC-20 Wallet](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/erc-20-token-wallet.md): Integrating ERC20 token wallet functionality
 - [ERC-721 Wallet](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/erc-721-token-wallet.md): Integrating ERC721 token wallet functionality
+- [Integrating ERC1155 token wallet functionality](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/erc-1155-token-wallet.md): Integrating ERC1155 token wallet functionality
 - [React Frontend](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/react-frontend-application.md): Build a React frontend for Cartesi apps
-- [CLI Account Abstraction](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/cli-account-abstraction-feature.md): Sponsored transactions via CLI account abstraction
 - [Utilizing test tokens](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/utilizing-the-cli-test-tokens.md): Utilizing test tokens in dev environment
 - [Running applications on a forked network](https://docs.cartesi.io/cartesi-rollups/2.0/tutorials/running-applications-on-a-forked-network.md): Run Cartesi applications against a forked Sepolia network
 
@@ -253,9 +261,8 @@ If a user's code or question references the old GraphQL API, `sunodo`, or v1.x C
 ## Cartesi Rollups v2.0 — Resources
 
 - [Community tools](https://docs.cartesi.io/cartesi-rollups/2.0/resources/community-tools.md): Third-party tools and integrations
-- [Integrations guide](https://docs.cartesi.io/cartesi-rollups/2.0/resources/integration-guides.md): Integration examples
-- [Migration Guide](https://docs.cartesi.io/cartesi-rollups/2.0/resources/migration-guide.md): Migrate from v1.x to v2.0
 - [Mainnet considerations](https://docs.cartesi.io/cartesi-rollups/2.0/resources/mainnet-considerations.md): Production deployment considerations
+- [Migration Guide](https://docs.cartesi.io/cartesi-rollups/2.0/resources/migration-guide.md): Migrate from v1.x to v2.0
 
 ## Fraud Proofs
 
@@ -354,9 +361,9 @@ If a user's code or question references the old GraphQL API, `sunodo`, or v1.x C
 - [Run a private node](https://docs.cartesi.io/earn-ctsi/run-node.md): Run a Cartesi node privately
 - [FAQs](https://docs.cartesi.io/earn-ctsi/staking-faq.md): Staking frequently asked questions
 
-## Cartesi Rollups v1.5 (Deprecated)
+## Cartesi Rollups v1.5 (stable)
 
-> **Deprecated.** Cartesi Rollups v1.5 is superseded by v2.0. APIs, CLI commands, deployment model, and node architecture differ significantly from v2.0. Always prefer v2.0 documentation unless the user explicitly asks about v1.5.
+> **Stable release.** Cartesi Rollups v1.5 is the current stable release; v2.0 (above) is an alpha pre-release that will replace it. APIs, CLI commands, deployment model, and node architecture differ significantly between the two, so do not mix them.
 
 ### v1.5 — Getting Started
 
@@ -17924,14 +17931,14 @@ If an advance-state request is rejected:
 - Reports are not discarded
 - The state is reverted to its previous condition
 
-During a finish call, the next rollup request might not be immediately available. In this case:
-- The Rollup HTTP Server returns status code 202
-- When receiving status 202, the dApp backend should retry the finish call with the same arguments
+The finish call blocks until the next rollup request is available, then returns it with status code `200`; there is no `202` status to handle and no need to retry. The Rollup HTTP Server answers `400` only when the call itself fails, for example when `status` is neither `accept` nor `reject`.
+
+The first call, made before any request was received, must use `status: "accept"`. If it rejects, the node cannot create the application's machine: it marks the application as `FAILED` with the reason `failed to create machine instance: failed to create machine: last request yielded as rejected`, and the application processes no inputs and answers no inspect requests.
 
 Let's see how a Cartesi dApp's backend processes requests using the finish endpoint:
 
 :::note JavaScript and TypeScript
-In JavaScript and TypeScript, `rollup.finish({ accept })` from [`@cartesi/rollup`](https://www.npmjs.com/package/@cartesi/rollup/v/1.0.0-alpha.3) accepts or rejects the previous request and returns the next one, with `type` set to `"advance"` or `"inspect"`. It talks directly to the Cartesi Machine and blocks until a request is available, so there is no `202` status to retry. The templates call `rollup.run()`, which runs this loop for you and accepts each request unless its handler returns `false`.
+In JavaScript and TypeScript, `rollup.finish({ accept })` from [`@cartesi/rollup`](https://www.npmjs.com/package/@cartesi/rollup/v/1.0.0-alpha.3) accepts or rejects the previous request and returns the next one, with `type` set to `"advance"` or `"inspect"`. It talks directly to the Cartesi Machine and blocks until a request is available. The templates call `rollup.run()`, which runs this loop for you and accepts each request unless its handler returns `false` or throws. `rollup.run()` also rejects a request when no handler is registered for its type: an application that passes only an `advance` handler answers every inspect request with status `Rejected`.
 :::
 
 import Tabs from '@theme/Tabs';
@@ -18223,9 +18230,8 @@ int main(int argc, char **argv)
   - Any vouchers and notices generated during processing are discarded
   - Reports are not discarded
   - The state is reverted to its previous condition
-- During a finish call, the next rollup request might not be immediately available:
-  - The Rollup HTTP Server returns status code 202
-  - When receiving status 202, the dApp backend should retry the finish call with the same arguments
+- The first `/finish` call, made before any request was received, must use `accept`; a first `reject` makes the node fail to create the application's machine and mark the application as `FAILED`
+- A finish call blocks until the next rollup request is available and returns it with status code `200`; there is no `202` status to retry
 
 ---
 
@@ -19314,7 +19320,7 @@ Additionally, it provides a function to calculate the address of a potential new
 
 This contract ensures efficient and secure deployment of `Application` contracts within the Cartesi Rollups framework.
 
-Every application deployed by a given factory uses the same refund output builder, set when the factory is deployed. See also the [`SelfHostedApplicationFactory`](#selfhostedapplicationfactory) below, which deploys an application together with its `Authority`.
+Every application deployed by a given factory uses the same refund output builder, set when the factory is deployed. See also the [`SelfHostedApplicationFactory`](./self-hosted-application-factory.md), which deploys an application together with its `Authority`.
 
 ## Functions
 
@@ -19486,112 +19492,7 @@ Raised at deployment when the provided [`WithdrawalConfig`](./withdrawal/withdra
 
 ## `SelfHostedApplicationFactory`
 
-The **SelfHostedApplicationFactory** deploys a new `Authority` and a new `Application` already linked to it, deterministically, in a single transaction. It holds the addresses of an `AuthorityFactory` and an `ApplicationFactory`, set in its constructor. It is the factory that `cartesi-rollups-cli deploy application` uses when no `--consensus` is given (and the application is not a PRT application).
-
-The application is deployed with the self-hosted factory as its initial owner, and the factory renounces ownership in the same transaction. Self-hosted applications are therefore **ownerless** from the start and can never migrate to another outputs Merkle root validator.
-
-Since it deploys through the configured factories, a successful `deployContracts` call also emits `AuthorityCreated` (from the `AuthorityFactory`) and `ApplicationCreated` (from the `ApplicationFactory`, with the self-hosted factory address as `appOwner`).
-
-### `constructor()`
-
-```solidity
-constructor(IAuthorityFactory authorityFactory, IApplicationFactory applicationFactory)
-```
-
-**Parameters**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `authorityFactory` | `IAuthorityFactory` | The authority factory |
-| `applicationFactory` | `IApplicationFactory` | The application factory |
-
-### `deployContracts()`
-
-```solidity
-function deployContracts(
-    address authorityOwner,
-    uint256 epochLength,
-    uint256 claimStagingPeriod,
-    bytes32 templateHash,
-    IInputBox inputBox,
-    WithdrawalConfig calldata withdrawalConfig,
-    bytes32 salt
-) external returns (IApplication application, IAuthority authority)
-```
-
-Deploy new application and authority contracts deterministically.
-
-*Reverts if the authority owner address is zero. Reverts with `ZeroEpochLength` if the epoch length is zero, and with `InvalidWithdrawalConfig` if the withdrawal configuration is invalid.*
-
-**Parameters**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `authorityOwner` | `address` | The initial authority owner (the account that submits claims) |
-| `epochLength` | `uint256` | The epoch length |
-| `claimStagingPeriod` | `uint256` | The claim staging period, in number of blocks (see the [claim lifecycle](./consensus/overview.md#claim-lifecycle)) |
-| `templateHash` | `bytes32` | The initial machine state hash |
-| `inputBox` | `IInputBox` | The input box contract |
-| `withdrawalConfig` | `WithdrawalConfig` | The withdrawal configuration (see [WithdrawalConfig](./withdrawal/withdrawal-config.md)) |
-| `salt` | `bytes32` | The salt used to deterministically generate the addresses |
-
-**Return Values**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `application` | `IApplication` | The application contract |
-| `authority` | `IAuthority` | The authority contract |
-
-### `calculateAddresses()`
-
-```solidity
-function calculateAddresses(
-    address authorityOwner,
-    uint256 epochLength,
-    uint256 claimStagingPeriod,
-    bytes32 templateHash,
-    IInputBox inputBox,
-    WithdrawalConfig calldata withdrawalConfig,
-    bytes32 salt
-) external view returns (address application, address authority)
-```
-
-Calculate the addresses of the application and authority contracts to be deployed deterministically.
-
-**Parameters**
-
-Same as [`deployContracts()`](#deploycontracts).
-
-**Return Values**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `application` | `address` | The application address |
-| `authority` | `address` | The authority address |
-
-### `getAuthorityFactory()`
-
-```solidity
-function getAuthorityFactory() external view returns (IAuthorityFactory)
-```
-
-Get the factory used to deploy `IAuthority` contracts.
-
-### `getApplicationFactory()`
-
-```solidity
-function getApplicationFactory() external view returns (IApplicationFactory)
-```
-
-Get the factory used to deploy `IApplication` contracts.
-
-### `version()`
-
-```solidity
-function version() external pure returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata)
-```
-
-Get the version of the contracts project, for example `(3, 0, 0, "alpha.10", "")`.
+To deploy an `Application` together with a new `Authority` in one transaction, use the `SelfHostedApplicationFactory`, which deploys through an `ApplicationFactory` and an `AuthorityFactory` and leaves the application ownerless. See the [SelfHostedApplicationFactory](./self-hosted-application-factory.md) reference.
 
 ---
 
@@ -19611,7 +19512,7 @@ resources:
 
 The **Application** contract serves as the base layer representation of the application running on the execution layer. The application can interact with other smart contracts through the execution and validation of outputs. These outputs, generated by the application backend on the execution layer, can be proven in the base layer through claims accepted by a consensus contract.
 
-Every Application is subscribed to an outputs Merkle root validator (usually a [consensus contract](./consensus/overview.md)), which accepts the claims used to validate outputs, and reads its inputs from an input box. Both are chosen at deployment. An Application may also have an owner, but the owner can only migrate the application to another outputs Merkle root validator **in the block in which the application was deployed**: in any later block, [`migrateToOutputsMerkleRootValidator()`](#migratetooutputsmerklerootvalidator) reverts with `NotDeploymentBlock`. This lets factories deploy an application and its consensus in a single transaction. Applications deployed through the [`SelfHostedApplicationFactory`](./application-factory.md#selfhostedapplicationfactory) are ownerless.
+Every Application is subscribed to an outputs Merkle root validator (usually a [consensus contract](./consensus/overview.md)), which accepts the claims used to validate outputs, and reads its inputs from an input box. Both are chosen at deployment. An Application may also have an owner, but the owner can only migrate the application to another outputs Merkle root validator **in the block in which the application was deployed**: in any later block, [`migrateToOutputsMerkleRootValidator()`](#migratetooutputsmerklerootvalidator) reverts with `NotDeploymentBlock`. This lets factories deploy an application and its consensus in a single transaction. Applications deployed through the [`SelfHostedApplicationFactory`](./self-hosted-application-factory.md) are ownerless.
 
 Consequently, users of an Application must trust its outputs Merkle root validator and its input box. Before depositing assets or relying on outputs, check [`getOutputsMerkleRootValidator()`](#getoutputsmerklerootvalidator) and [`getInputBox()`](#getinputbox). The input box in particular should be the canonical [`InputBox`](./input-box.md) deployment; see [Choosing and checking the input box](./input-box.md#choosing-and-checking-the-input-box). For more information about different ownership and consensus models, refer to the [consensus contracts](./consensus/overview.md).
 
@@ -20383,7 +20284,7 @@ resources:
     title: AbstractConsensus Contract
 ---
 
-The **AbstractConsensus** contract provides an abstract implementation of [`IConsensus`](./iconsensus.md) with common consensus functionality. [`Authority`](./authority/authority.md) and [`Quorum`](./quorum/quorum.md) inherit from it and only implement `submitClaim()`, which decides when a claim is staged.
+The **AbstractConsensus** contract provides an abstract implementation of [`IConsensus`](./iconsensus.md) with common consensus functionality. [`Authority`](./authority/authority.md) and [`Quorum`](./quorum/quorum.md) inherit from it. Each implements `submitClaim()`, which decides when a claim is staged, and overrides `supportsInterface()` to add its own interface. `Authority` also overrides the `Ownable` functions `owner()`, `renounceOwnership()` and `transferOwnership()`, and `Quorum` adds its validator and vote getters.
 
 `AbstractConsensus` keeps, per application, the valid outputs Merkle roots, the status of every claim, the last finalized machine Merkle root, the first block not covered by an accepted claim, and the number of submitted, staged and accepted claims. It also inherits `ERC165`, `ApplicationChecker` and `RollupsContract` (which implements `version()`).
 
@@ -20477,17 +20378,17 @@ Get the machine Merkle root of the accepted claim with the highest last processe
 ### `wasInputFinalized()`
 
 ```solidity
-function wasInputFinalized(address appContract, uint256 inputIndex, uint256 blockNumber) public view override returns (bool)
+function wasInputFinalized(address appContract, uint256, uint256 blockNumber) public view override returns (bool)
 ```
 
-Check whether an input was finalized. Returns true if `blockNumber` is less than or equal to the highest last processed block number among the accepted claims of the application. The `inputIndex` argument is not used by this implementation.
+Check whether an input was finalized. Returns true if `blockNumber` is less than or equal to the highest last processed block number among the accepted claims of the application. The second argument (`inputIndex` in [`IOutputsMerkleRootValidator`](./ioutputs-merkle-root-validator.md)) is unnamed and unused by this implementation.
 
 **Parameters**
 
 | Name | Type | Description |
 |------|------|-------------|
 | `appContract` | `address` | The application contract address |
-| `inputIndex` | `uint256` | The index of the input in the application's input box |
+| (unnamed) | `uint256` | The input index; ignored |
 | `blockNumber` | `uint256` | The number of the base layer block in which the input was added |
 
 ### `getEpochLength()`
@@ -22242,6 +22143,141 @@ Get the version of the contracts project, for example `(3, 0, 0, "alpha.10", "")
 
 ---
 
+<!-- source: https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/devnet-test-tokens/ -->
+
+---
+id: devnet-test-tokens
+title: Devnet test tokens
+resources:
+  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.10/src/devnet
+    title: Devnet contract source
+---
+
+Running `make devnet` in the Rollups Contracts repository deploys a set of test assets to Anvil chain ID `31337`. These contracts are intended only for local development. Their unrestricted mint functions make them unsuitable for public networks or production use.
+
+## Deployed token contracts
+
+| Contract | Standard | Name | Symbol | Decimals or URI |
+| --- | --- | --- | --- | --- |
+| `TestFungibleToken` | ERC-20 | Fungible | FUN | 18 decimals |
+| `TestUsdc` | ERC-20 | USD Coin | USDC | 6 decimals |
+| `TestNonFungibleToken` | ERC-721 | Non-fungible | NFT | Not applicable |
+| `TestMultiToken` | ERC-1155 | Not applicable | Not applicable | `https://test-multi-token.com/{id}.json` |
+
+The deployment script also creates `TestUsdWithdrawalOutputBuilder`. This contract is not a token. It is configured to build emergency-withdrawal outputs that transfer `TestUsdc`.
+
+## Addresses on the Cartesi CLI devnet
+
+The devnet that `cartesi run` starts (Cartesi CLI 2.0.0-alpha.42, chain ID `31337`) has these contracts at the addresses below. `cartesi address-book` lists them, using the names in the first column:
+
+| `cartesi address-book` name | Contract | Address |
+| --- | --- | --- |
+| `TestToken` | `TestFungibleToken` | `0x86EA17052C8e335Ad830B54EF566274EAB46B852` |
+| `TestUsdc` | `TestUsdc` | `0x7a051EDffC0884cd88d4a377F4C87BE074CF6c81` |
+| `TestNFT` | `TestNonFungibleToken` | `0x0761b8e3aB06F458632974393C48765E6Ddc61bB` |
+| `TestMultiToken` | `TestMultiToken` | `0xAaE893D28b7645B5E09bc16688dddd451aC89C19` |
+| `TestUsdWithdrawalOutputBuilder` | `UsdWithdrawalOutputBuilder` for `TestUsdc` | `0xB4D253c7a110241561B3eD6d632846dF7d4e9Af7` |
+
+The `SafeErc20Transfer` helper that the [`RefundOutputBuilder`](./refund/refund-output-builder.md) uses for ERC-20 refunds is deployed at `0xBB7c5367B74544542F5cE553Ed0DF4B3efAfEEdD`. It is not listed by `cartesi address-book`.
+
+## ERC-20 test tokens
+
+### `TestFungibleToken`
+
+`TestFungibleToken` is an 18-decimal ERC-20 token named `Fungible` with the symbol `FUN`. Use it to test standard ERC-20 deposits, transfers, vouchers, and refunds.
+
+### `TestUsdc`
+
+`TestUsdc` is a six-decimal ERC-20 token named `USD Coin` with the symbol `USDC`. Its decimal precision matches USDC-style frontend and accounting flows. One whole token is represented by `1_000_000` base units.
+
+Both ERC-20 contracts inherit the following development helpers from `BaseTestFungibleToken`:
+
+```solidity
+function mint(uint256 value) external
+function mint(address to, uint256 value) external
+function burn(uint256 value) external
+```
+
+| Function | Description |
+| --- | --- |
+| `mint(value)` | Mints `value` base units to the caller |
+| `mint(to, value)` | Mints `value` base units to `to` |
+| `burn(value)` | Burns `value` base units from the caller's balance |
+
+The functions are permissionless. Any account can create tokens for itself or another address, while `burn` only reduces the caller's balance.
+
+The examples below use the `cartesi run` devnet addresses and RPC endpoint (default port `6751`). For example, mint ten `TestUsdc` tokens to an account with:
+
+```shell
+cast send 0x7a051EDffC0884cd88d4a377F4C87BE074CF6c81 \
+  "mint(address,uint256)" \
+  <recipient-address> 10000000 \
+  --rpc-url http://localhost:6751/anvil \
+  --private-key <private-key>
+```
+
+## ERC-721 test token
+
+`TestNonFungibleToken` is an ERC-721 collection named `Non-fungible` with the symbol `NFT`. It exposes two permissionless mint functions:
+
+```solidity
+function mint(uint256 tokenId) external
+function mint(address to, uint256 tokenId) external
+```
+
+| Function | Description |
+| --- | --- |
+| `mint(tokenId)` | Creates `tokenId` and assigns it to the caller |
+| `mint(to, tokenId)` | Creates `tokenId` and assigns it to `to` |
+
+Each token ID can be minted only once. A call reverts if the selected ID already exists.
+
+For example:
+
+```shell
+cast send 0x0761b8e3aB06F458632974393C48765E6Ddc61bB \
+  "mint(address,uint256)" \
+  <recipient-address> 1 \
+  --rpc-url http://localhost:6751/anvil \
+  --private-key <private-key>
+```
+
+## ERC-1155 test token
+
+`TestMultiToken` is an ERC-1155 contract for testing individual and batched token transfers. It uses `https://test-multi-token.com/{id}.json` as its metadata URI template.
+
+```solidity
+function mint(uint256 tokenId, uint256 value) external
+function mint(address to, uint256 tokenId, uint256 value) external
+function mintBatch(uint256[] calldata tokenIds, uint256[] calldata values) external
+function mintBatch(
+    address to,
+    uint256[] calldata tokenIds,
+    uint256[] calldata values
+) external
+```
+
+| Function | Description |
+| --- | --- |
+| `mint(tokenId, value)` | Mints `value` units of `tokenId` to the caller |
+| `mint(to, tokenId, value)` | Mints `value` units of `tokenId` to `to` |
+| `mintBatch(tokenIds, values)` | Mints several token IDs and amounts to the caller |
+| `mintBatch(to, tokenIds, values)` | Mints several token IDs and amounts to `to` |
+
+For batch minting, `tokenIds` and `values` must have the same length. Each value at position `n` is the amount minted for the token ID at position `n`.
+
+For example:
+
+```shell
+cast send 0xAaE893D28b7645B5E09bc16688dddd451aC89C19 \
+  "mint(address,uint256,uint256)" \
+  <recipient-address> 1 25 \
+  --rpc-url http://localhost:6751/anvil \
+  --private-key <private-key>
+```
+
+---
+
 <!-- source: https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/input-box/ -->
 
 ---
@@ -22471,11 +22507,17 @@ Clients can interact with Ethereum-compatible nodes using the JSON-RPC API in tw
 
 - [`Application`](../contracts/application.md): This contract is instantiated for each dApp (i.e., each dApp has its own application address). With this address, an application can hold ownership of digital assets on the base layer, such as Ether, ERC-20 tokens, and NFTs.
 
-- [`ApplicationFactory`](../contracts/application-factory.md): This contract enables anyone to deploy [`Application`](../contracts/application.md) contracts with a simple function call. It provides greater convenience to the deployer and security to users and validators, as they can verify that the bytecode has not been maliciously altered. The [`SelfHostedApplicationFactory`](../contracts/application-factory.md#selfhostedapplicationfactory) deploys an ownerless `Application` together with its `Authority` in a single transaction.
+- [`ApplicationFactory`](../contracts/application-factory.md): This contract enables anyone to deploy [`Application`](../contracts/application.md) contracts with a simple function call. It provides greater convenience to the deployer and security to users and validators, as they can verify that the bytecode has not been maliciously altered. The [`SelfHostedApplicationFactory`](../contracts/self-hosted-application-factory.md) deploys an ownerless `Application` together with its `Authority` in a single transaction.
 
-- `Portals`: These contracts are used to safely transfer assets from the base layer to the execution environment of your application. Currently, Portal contracts are available for the following types of assets: [Ether (ETH)](../contracts/portals/EtherPortal.md), [ERC-20 (Fungible tokens)](../contracts/portals/Erc20Portal.md), [ERC-721 (Non-fungible tokens)](../contracts/portals/Erc721Portal.md), [ERC-1155 single transfer](../contracts/portals/Erc1155SinglePortal.md), and [ERC-1155 batch token transfers](../contracts/portals/Erc1155BatchPortal.md). The contracts are named `EtherPortal`, `Erc20Portal`, `Erc721Portal`, `Erc1155SinglePortal` and `Erc1155BatchPortal` (the `Erc` names replaced the `ERC` ones in rollups-contracts 3.0.0-alpha.7). Each portal sends the deposit input to the input box returned by the application's `getInputBox()`.
+- [`Portals`](../contracts/portals/overview.md): These contracts are used to safely transfer assets from the base layer to the execution environment of your application. Currently, Portal contracts are available for the following types of assets: [Ether (ETH)](../contracts/portals/EtherPortal.md), [ERC-20 (Fungible tokens)](../contracts/portals/Erc20Portal.md), [ERC-721 (Non-fungible tokens)](../contracts/portals/Erc721Portal.md), [ERC-1155 single transfer](../contracts/portals/Erc1155SinglePortal.md), and [ERC-1155 batch token transfers](../contracts/portals/Erc1155BatchPortal.md). The contracts are named `EtherPortal`, `Erc20Portal`, `Erc721Portal`, `Erc1155SinglePortal` and `Erc1155BatchPortal` (the `Erc` names replaced the `ERC` ones in rollups-contracts 3.0.0-alpha.7). Each portal sends the deposit input to the input box returned by the application's `getInputBox()`.
 
 - [`Consensus`](../contracts/consensus/overview.md): These contracts are crucial for the framework's security and integrity. They validate and stage claims submitted by validators and, after a claim staging period, accept them, ensuring the rollup's integrity by validating outputs Merkle roots. The framework supports different consensus mechanisms including [Authority-based consensus](../contracts/consensus/authority/authority.md) for single-owner control and [Quorum-based consensus](../contracts/consensus/quorum/quorum.md) for multi-validator approval. PRT applications use the `DaveConsensus` contract from the [cartesi/dave](https://github.com/cartesi/dave/tree/v3.0.0-alpha.6) repository instead (see the [consensus overview](../contracts/consensus/overview.md)).
+
+- [`Emergency withdrawal`](../contracts/withdrawal/overview.md): These contracts define the accounts-drive layout and build the outputs that pay out balances recorded in the last settled state after foreclosure.
+
+- [`Deposit refunds`](../contracts/refund/overview.md): The refund output builder and the application's refund API return portal deposits that were not finalized before foreclosure.
+
+- [`Devnet test tokens`](../contracts/devnet-test-tokens.md): Development-only contracts deployed on the local devnet, including mintable test tokens.
 
 ---
 
@@ -22780,6 +22822,8 @@ resources:
 The **EtherPortal** allows anyone to perform transfers of
 Ether to an application contract while informing the off-chain machine.
 
+See the [portals overview](./overview.md) for the validation flow and errors shared by all portals.
+
 ## `depositEther()`
 
 ```solidity
@@ -22821,6 +22865,337 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
 ```
 
 Get the version of the contracts project, for example `(3, 0, 0, "alpha.10", "")`. Inherited from `RollupsContract` through `Portal`.
+
+---
+
+<!-- source: https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/portals/overview/ -->
+
+---
+id: overview
+title: Portals
+resources:
+  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.10/src/portals
+    title: Portal contracts
+---
+
+Portal contracts transfer assets to an [`Application`](../application.md) and add an input describing the deposit to that Application's [`InputBox`](../input-box.md).
+
+Portals do not store one global input-box address. For each deposit, the portal calls `Application.getInputBox()` and sends the input to the address returned by that Application. This allows different Applications to use different input boxes.
+
+## Deposit sequence
+
+1. The depositor grants the required token approval, when applicable.
+2. The portal transfers the asset to the Application contract.
+3. The portal encodes the depositor, asset information, amount, and optional data.
+4. The portal obtains the Application's input box.
+5. The portal adds the encoded deposit as an Application input.
+
+Both the asset transfer and input submission occur in the same transaction. If either action reverts, the entire deposit reverts.
+
+## Application and input-box checks
+
+A portal can raise these errors before adding the input:
+
+| Error | Meaning |
+| --- | --- |
+| `ApplicationNotDeployed` | The supplied Application address has no code |
+| `ApplicationReverted` | Calling `getInputBox()` on the Application reverted |
+| `IllformedApplicationReturnData` | `getInputBox()` did not return a valid address |
+| `InputBoxNotDeployed` | The advertised input-box address has no code |
+
+## Available portals
+
+| Portal | Asset |
+| --- | --- |
+| [`EtherPortal`](./EtherPortal.md) | Ether |
+| [`Erc20Portal`](./Erc20Portal.md) | ERC-20 tokens |
+| [`Erc721Portal`](./Erc721Portal.md) | ERC-721 tokens |
+| [`Erc1155SinglePortal`](./Erc1155SinglePortal.md) | One ERC-1155 token type |
+| [`Erc1155BatchPortal`](./Erc1155BatchPortal.md) | Multiple ERC-1155 token types |
+
+## Refunds after foreclosure
+
+If a deposit input was not finalized before foreclosure, anyone can ask the Application to return the asset through the [deposit-refund flow](../refund/overview.md).
+
+Contract depositors must be able to receive the refunded asset. Ether refunds require a payable receive path. ERC-721 and ERC-1155 refunds require the corresponding token-receiver hooks.
+
+---
+
+<!-- source: https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/refund/overview/ -->
+
+---
+id: overview
+title: Deposit refunds
+resources:
+  - url: https://github.com/cartesi/rollups-contracts/tree/v3.0.0-alpha.10/src/refund
+    title: Refund contracts
+---
+
+Deposit refunds let users recover assets from deposits that were not finalized before an Application was [foreclosed](../application.md#guardian--foreclosure).
+
+A portal deposit performs two base-layer actions in one transaction:
+
+1. it transfers the asset to the Application contract; and
+2. it adds an input describing the deposit to the Application's input box.
+
+The backend normally processes that input and records the asset in its application state. If the Application is foreclosed first, an unfinalized deposit may exist on the base layer without being reflected in the last finalized machine state. Refunding returns that asset to its original depositor.
+
+## Refund lifecycle
+
+1. The guardian forecloses the Application.
+2. A caller obtains the complete encoded input and its index from the Application's input box events.
+3. The caller submits both values to [`Application.issueRefund`](../application.md#issuerefund).
+4. The Application checks that no refund was issued for this input yet, and verifies the input index, hash and encoding against its input box (see [`validateInput()`](../application.md#validateinput)).
+5. The Application asks its outputs Merkle root validator, through [`wasInputFinalized()`](../consensus/ioutputs-merkle-root-validator.md#wasinputfinalized), and reverts with `CannotRefundFinalizedInput` if the input was finalized.
+6. The [`RefundOutputBuilder`](./refund-output-builder.md) decodes the portal payload and builds an output returning the asset.
+7. The Application records the refund, emits [`RefundIssued`](../application.md#refundissued), and executes the output, in that order.
+
+Anyone can submit the refund transaction. The asset always returns to the depositor encoded by the canonical portal, not to the transaction sender.
+
+## Supported deposits
+
+The standard refund builder supports deposits made through the following portals:
+
+| Portal | Refunded asset | Output form |
+| --- | --- | --- |
+| `EtherPortal` | Ether | Voucher transferring Ether to the depositor |
+| `Erc20Portal` | ERC-20 tokens | Delegate-call voucher using `SafeErc20Transfer` |
+| `Erc721Portal` | One ERC-721 token | Voucher transferring the token from the Application |
+| `Erc1155SinglePortal` | One ERC-1155 token type | Voucher transferring the deposited amount |
+| `Erc1155BatchPortal` | A batch of ERC-1155 token types | Voucher transferring the deposited amounts |
+
+Direct inputs and deposits from non-canonical portals cannot be refunded by the standard builder. They revert with `UnknownInputSender`.
+
+## When a refund is unavailable
+
+A refund fails when:
+
+- the Application has not been foreclosed;
+- the input was finalized;
+- the same input was already refunded;
+- the supplied input or index does not match the input box;
+- the input is malformed or was not sent by a supported portal; or
+- the generated asset transfer reverts.
+
+Refunds to contract depositors require the contract to accept the returned asset. For example, a contract receiving Ether needs a payable receive path, and a contract receiving ERC-721 or ERC-1155 tokens needs the corresponding receiver hook. Without that support, the refund output can revert and the funds may remain unrecoverable.
+
+## Refunds compared with emergency withdrawals
+
+Refunds and emergency withdrawals address different balances:
+
+- **Refunds** return deposits that were never included in finalized application state.
+- **Emergency withdrawals** recover balances that were already recorded in the finalized [accounts drive](../withdrawal/overview.md).
+
+An operator should reconcile input finalization and the accounts drive before directing a user to either path.
+
+---
+
+<!-- source: https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/refund/refund-output-builder/ -->
+
+---
+id: refund-output-builder
+title: RefundOutputBuilder
+resources:
+  - url: https://github.com/cartesi/rollups-contracts/blob/v3.0.0-alpha.10/src/refund/RefundOutputBuilder.sol
+    title: RefundOutputBuilder contract
+  - url: https://github.com/cartesi/rollups-contracts/blob/v3.0.0-alpha.10/src/refund/IRefundOutputBuilder.sol
+    title: IRefundOutputBuilder interface
+  - url: https://github.com/cartesi/rollups-contracts/blob/v3.0.0-alpha.10/src/refund/IRefundOutputBuilderErrors.sol
+    title: IRefundOutputBuilderErrors interface
+---
+
+**`RefundOutputBuilder`** decodes a canonical portal deposit and builds an executable output that returns the asset to its original depositor.
+
+The [`Application`](../application.md) calls the builder with `STATICCALL`. The builder cannot write storage, emit events, create contracts, transfer Ether, or perform another state-changing action while constructing the output. The Application executes the returned output separately.
+
+## `constructor()`
+
+```solidity
+constructor(
+    IEtherPortal etherPortal,
+    IErc20Portal erc20Portal,
+    IErc721Portal erc721Portal,
+    IErc1155SinglePortal erc1155SinglePortal,
+    IErc1155BatchPortal erc1155BatchPortal,
+    ISafeErc20Transfer safeTransfer
+)
+```
+
+The constructor fixes the canonical portal addresses recognized by this builder and the safe-transfer helper used for ERC-20 refunds.
+
+## `buildRefundOutput()`
+
+```solidity
+function buildRefundOutput(
+    address appContract,
+    address inputSender,
+    bytes calldata inputPayload
+) external view returns (bytes memory output)
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `appContract` | `address` | Application holding the deposited asset |
+| `inputSender` | `address` | Direct input sender, expected to be a canonical portal |
+| `inputPayload` | `bytes` | Portal-encoded deposit payload |
+
+The function identifies the deposit format from `inputSender`, decodes `inputPayload`, and returns an encoded voucher or delegate-call voucher. It assumes the Application has already verified that the input exists in its input box.
+
+| Input sender | Output | Call made by the Application when executing it |
+| --- | --- | --- |
+| `EtherPortal` | Voucher | Sends the deposited Ether to the depositor with empty calldata |
+| `Erc20Portal` | Delegate-call voucher | `SafeErc20Transfer.safeTransfer(token, depositor, value)`, run in the Application's context |
+| `Erc721Portal` | Voucher | `token.safeTransferFrom(application, depositor, tokenId)` |
+| `Erc1155SinglePortal` | Voucher | `token.safeTransferFrom(application, depositor, tokenId, value, "")` |
+| `Erc1155BatchPortal` | Voucher | `token.safeBatchTransferFrom(application, depositor, tokenIds, values, "")` |
+
+If the depositor is a contract, the refund output may revert depending on the asset type and whether the contract implements the required receiver entry point (a payable `receive()` or `fallback()` for Ether, `onERC721Received` or `onERC1155Received`/`onERC1155BatchReceived` for tokens).
+
+## `UnknownInputSender`
+
+```solidity
+error UnknownInputSender(address inputSender)
+```
+
+Raised when `inputSender` is not one of the five canonical portal addresses configured in the constructor. This normally means the input is not a deposit or came through a custom portal unsupported by the standard builder.
+
+## `version()`
+
+```solidity
+function version() external pure returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata)
+```
+
+Get the version of the contracts project, for example `(3, 0, 0, "alpha.10", "")`.
+
+---
+
+<!-- source: https://docs.cartesi.io/cartesi-rollups/2.0/api-reference/contracts/self-hosted-application-factory/ -->
+
+---
+id: self-hosted-application-factory
+title: SelfHostedApplicationFactory
+resources:
+  - url: https://github.com/cartesi/rollups-contracts/blob/v3.0.0-alpha.10/src/dapp/SelfHostedApplicationFactory.sol
+    title: SelfHostedApplicationFactory contract
+  - url: https://github.com/cartesi/rollups-contracts/blob/v3.0.0-alpha.10/src/dapp/ISelfHostedApplicationFactory.sol
+    title: ISelfHostedApplicationFactory interface
+---
+
+`SelfHostedApplicationFactory` deploys a new [`Authority`](./consensus/authority/authority.md) and a new [`Application`](./application.md) already linked to it, deterministically, in a single transaction. The Application uses the new Authority as its outputs Merkle root validator. The factory holds the addresses of an `AuthorityFactory` and an [`ApplicationFactory`](./application-factory.md), set in its constructor. It is the factory that `cartesi-rollups-cli deploy application` uses when no `--consensus` is given (and the application is not a PRT application).
+
+The Application is deployed with the self-hosted factory as its initial owner, and the factory renounces ownership in the same transaction. Self-hosted applications are therefore **ownerless** from the start and can never migrate to another outputs Merkle root validator (`migrateToOutputsMerkleRootValidator` is `onlyOwner`).
+
+Because it deploys through the configured factories, a successful `deployContracts` call also emits `AuthorityCreated` (from the `AuthorityFactory`) and [`ApplicationCreated`](./application-factory.md#applicationcreated) (from the `ApplicationFactory`, with the self-hosted factory address as `appOwner`).
+
+## Constructor
+
+```solidity
+constructor(
+    IAuthorityFactory authorityFactory,
+    IApplicationFactory applicationFactory
+)
+```
+
+The constructor stores the two factories used by every deployment.
+
+| Name | Type | Description |
+|------|------|-------------|
+| `authorityFactory` | `IAuthorityFactory` | The authority factory |
+| `applicationFactory` | `IApplicationFactory` | The application factory |
+
+## `deployContracts()`
+
+```solidity
+function deployContracts(
+    address authorityOwner,
+    uint256 epochLength,
+    uint256 claimStagingPeriod,
+    bytes32 templateHash,
+    IInputBox inputBox,
+    WithdrawalConfig calldata withdrawalConfig,
+    bytes32 salt
+) external returns (IApplication application, IAuthority authority)
+```
+
+Deploys new application and authority contracts deterministically. The function performs three steps in one transaction:
+
+1. It deploys an Authority for `authorityOwner` with the requested epoch length and claim staging period.
+2. It deploys an Application that uses that Authority, the selected input box, and the supplied withdrawal configuration, with the factory itself as the initial owner.
+3. It renounces the Application's ownership.
+
+*Reverts if the authority owner address is zero (OpenZeppelin `OwnableInvalidOwner`). Reverts with `ZeroEpochLength` if the epoch length is zero, and with `InvalidWithdrawalConfig` if the withdrawal configuration is invalid.*
+
+The `salt` is used for both CREATE2 deployments. Calling again with the same parameters and the same salt targets the same addresses, so the second deployment reverts.
+
+**Parameters**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `authorityOwner` | `address` | The initial authority owner (the account that submits claims) |
+| `epochLength` | `uint256` | The epoch length |
+| `claimStagingPeriod` | `uint256` | The claim staging period, in number of blocks (see the [claim lifecycle](./consensus/overview.md#claim-lifecycle)) |
+| `templateHash` | `bytes32` | The initial machine state hash |
+| `inputBox` | `IInputBox` | The input box contract |
+| `withdrawalConfig` | `WithdrawalConfig` | The withdrawal configuration (see [WithdrawalConfig](./withdrawal/withdrawal-config.md)) |
+| `salt` | `bytes32` | The salt used to deterministically generate the addresses |
+
+**Return Values**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `application` | `IApplication` | The application contract |
+| `authority` | `IAuthority` | The authority contract |
+
+## `calculateAddresses()`
+
+```solidity
+function calculateAddresses(
+    address authorityOwner,
+    uint256 epochLength,
+    uint256 claimStagingPeriod,
+    bytes32 templateHash,
+    IInputBox inputBox,
+    WithdrawalConfig calldata withdrawalConfig,
+    bytes32 salt
+) external view returns (address application, address authority)
+```
+
+Returns the addresses that `deployContracts()` will use, without deploying either contract. Every parameter must match the later deployment call. Parameters are the same as for [`deployContracts()`](#deploycontracts).
+
+**Return Values**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `application` | `address` | The application address |
+| `authority` | `address` | The authority address |
+
+## `getAuthorityFactory()`
+
+```solidity
+function getAuthorityFactory() external view returns (IAuthorityFactory)
+```
+
+Get the factory used to deploy `IAuthority` contracts.
+
+## `getApplicationFactory()`
+
+```solidity
+function getApplicationFactory() external view returns (IApplicationFactory)
+```
+
+Get the factory used to deploy `IApplication` contracts.
+
+## `version()`
+
+```solidity
+function version() external pure returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata)
+```
+
+Get the version of the contracts project, for example `(3, 0, 0, "alpha.10", "")`.
+
+## Errors
+
+The interface inherits `ZeroEpochLength()` (from `IConsensusFactoryErrors`) and [`InvalidWithdrawalConfig(WithdrawalConfig)`](./application-factory.md#invalidwithdrawalconfig) (from `IApplicationFactoryErrors`).
 
 ---
 
@@ -23593,9 +23968,9 @@ The `cartesi_getApplication` method retrieves detailed information about a speci
   "result": {
     "data": {
       "name": "calculator",
-      "iapplication_address": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
-      "iconsensus_address": "0x16b4EAC5F8bea9B614674C6f5E007ac0BEEfAAE4",
-      "iinputbox_address": "0xEbE9f4Dfc04ae10bBeE663859c3dc5A23f94eA3C",
+      "iapplication_address": "0x71c7656ec7ab88b098defb751b7401b5f6d8976f",
+      "iconsensus_address": "0x16b4eac5f8bea9b614674c6f5e007ac0beefaae4",
+      "iinputbox_address": "0xebe9f4dfc04ae10bbee663859c3dc5a23f94ea3c",
       "template_hash": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
       "epoch_length": "0x100",
       "claim_staging_period": "0x40",
@@ -23759,9 +24134,9 @@ The `cartesi_listApplications` method returns a paginated list of applications r
     "data": [
       {
         "name": "calculator",
-        "iapplication_address": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
-        "iconsensus_address": "0x16b4EAC5F8bea9B614674C6f5E007ac0BEEfAAE4",
-        "iinputbox_address": "0xEbE9f4Dfc04ae10bBeE663859c3dc5A23f94eA3C",
+        "iapplication_address": "0x71c7656ec7ab88b098defb751b7401b5f6d8976f",
+        "iconsensus_address": "0x16b4eac5f8bea9b614674c6f5e007ac0beefaae4",
+        "iinputbox_address": "0xebe9f4dfc04ae10bbee663859c3dc5a23f94ea3c",
         "template_hash": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
         "epoch_length": "0x100",
         "claim_staging_period": "0x40",
@@ -26830,7 +27205,7 @@ description: "The backend calls this method to finish the current request and re
 sidebar_label: "Finish and get next request"
 hide_title: true
 hide_table_of_contents: true
-api: eJztWVtP40gW/islP4E65B5C0kIaYGGXUV8Q0PtCUFyxy0k1vmRcZSBC+e/7naqy49DpYYZdaV+alsAu17mf89U51S9ethQ51zJLL0Nv7EUylWrhNbxQqCCXS/qA5duFYDMePIg0ZAGPY8X0QiqWCL3IQqYzZumwKlhQ5LlINcvFH4VQmnHQ5CIQ8lGY76l41ixLRXOSEttcqGWWKvDPwhVbZHGoNtscjzHz3dNUr5bCZ5Dt8/CRp4GYKs01lrKc+TJVSxFot9Qwov2Qa+7XGDtOEH8BGsflwJCU31SjJAuyVHOwNZQyXRaajOb00XCn5SVfxRkPP7II/JwKP/DL0nhV3w3xk/RGaObTzkL55EWfB4FYamtMLr6DkW+41vTGM9fsiSv2vcDbMs8CoZQIm4y8aZmxLDIkkcyxhQLWYAkP4WMBbgKaryp2xMmFJ2ywBd7SjIkogmyj42WE7bvdRGGwWhKp1ESqJdQxrnnMimAhcrxAYihVwPNQhJXXEh4sZEq8dJGTgzOzbAVIDU3CUt3K9012LZZZri3PB7iqjGK62/GNiiecYrQlYSIspZFrBAXNyTAsNim555+YgIjQhuTaGevvf6yJRKo+gkmw4OlcqC3jjDLGjbdOGpvFWfCgWJFqGdtEzxAYhcr6Me9BiVJ0L6eoD2/84lFKor7okS+XsQxM9ba+K6rUF0/B6QmnJyoV1G42I6UdH5kLlPmdZ13i3Tc8JBAQQEuhDLVd31Arnct0DmqRFglR2hQ17AxfsBDPPFnGtNt9XK8bnpbaLF1YRFmvabH0rJHQbbfpzzbS2O2MO7+bdLEuyeK4WFapV0ayCU3e7ZFt2+sQ86ceqAMP1rdQ55U/trbCAQQcuzQBHn6NwPwtHUvwedsapKNMpzKs7ZRw01zk2IqySjgc5hVYO+z/gPdnRMwu/1ECyYyjGmK+Ejn5u7Kv1+n1hrAKXp9SEHIe6F2e22Z+EobIgwqkaiFjJZMtKV77OeicnJycDfvh6FC0B+2ji+j0sN3v9ke9cNRpd4bDw9MoCMUFuThR8ymVEwz926oEQYbCtBCrhHkqYd8hxiW9nGbPTUa4EwKOlCR8N+ehtCVMEMXjnxrT7R12jsRR57wXDYLwYhgN+me98HAQDS9OgzY/jQan3c75UUTGGLSYIvFmW+b89Uh+MaRVHIkdwd3TQgaLmnV0CvAwtPVUKdvpdSsdtExQHPjwLjVuS2qrCdxruDZIFyXgKaCfkigVo9O3VD4zuDZYbKszHPWPBsPhqL2mbBeP0xzwwLO340zo6xOFJfDZI48L8VoX8gHrdQ9mK5wgC/HMLLfX8etEXd5HoLqzUTASw+hw1p91eC8c4HnU5p1ZN+iFfTGIDtvDzlF31OP92SA4DIfiCN87XYqr8fpUIkuf3+XPS6Iso2pDyJMsnTM6Ysz7rvpq0IEEhMC+KM8S1t4yrV2H7c8l0JCrbcvytptPZcrzFTPdEQJ7DvG5KBLjS2sROrn2M/U0cZw9Ad5naIqeMtqA9iSQCcomlHNqJQBljALhTniArCYobRCDUPBwJkRkGkFetlRkcN/QqDHrdrsN1hn28GvUNqdItzcCr5OUiWSpVxURtZJQybZPRjnkSYT8M+2CPTHtOVzPgVIDb+OxK+eluhdPLP7DiW/B9S8fv9fHl/b49db39dVr0y5c2yPddR/9XQ3HZQoskKFrEhvMddv1NgxIXsQhNbfoSLHIX3cdGptbyxhn5s5+4yeRPM9zCAMuKj4X2yDD3blEIo16NR8YMmMRHXZmAsMqziGTVFwv8Naq5jglcjSnyrQWRR7j20Lr5bjV6nSHzTb+dcaDdrsP7zU8apiuN83meanOpi2sGjxCsMgCr1PrDMAilGTW8exft7dX7OTqEiqQfGsxpB0121gCIAm0gUSf8sRUyhItszjoms8bRRU0fXp6anLzuZnl85ajVa1Pl2fnX27Oiaa50Els+qvt4/3qskTBulo3xif05c416gdzMvpAZxlGW6vl/V4pH6WyKGbNIEtagTWytYOspXMhWo+WuGW71QNiUX8+sOHYd7OvfWN5gfkHxSdDe/yVrvxspTRsMroGpN4uuZHcDrqxVMhHwH7K/J0x9j8aBhq1GaMdRflz5Qb5Mt+cjHLUd3ORf/3106dvV1Ny3vTm/Prf59fTb9effCbSR5lnaUKd0iPPJZ/Fm2nnaoXUxJFzXdAc9s/MKHn24UNNgUIJKx+BsuDwO3/kNyaCZvstCsi9bqjCjOpiTKqtHAvo+FsZG+tuQAyMQGE1XK+T8Ac3nClknLvFCIE8gabJPKvPbcaGE5yk23cYm4sKKewI+vvN1y9sD3kF+gH7LE/3m6wG0DhvMQNTX+GQEPhi0NQiwv8Ov98AVhsQBy/AMPC1epSBNl2QCBYZ7KJhdlUO/GVvQZvtcG98wcGdulybeZainIZL0Dc0dptRwff9pUmJSSoTWmWZqh7LixLa6Ca9Y3xvugy7m3i7c3Di3ROJu346Zi8Th1UTb8wmDq4m3nqSIgtg+21eiPEkZfip4nlcSW8Siu45+R9A73B04jUYgeOxfd3fZtDMuVRiiuBNrey9aoPNnuPNVuJSfi4dVcmHlZQ1sAlP7qszkPbLqLaxPqxiDzs+JnPr4yY8YOlqquyw0Ea1svClJnlcqrje/6mNf87chv/dzEWsxF8y4r+UY8N6t8kd+LOWPSZ33V1YHR7d3RsKy42A2+isdLZU5vpunmUh3WHagwDCtO8qg67KQE9yiGRPCcHuWtXC/V4Tts0J2fODahWnoWwm4fP+ftWulBdOCx7DP2ilqG2HlxKe1g7Z8nIFus+F3upxXncntXumX7e/v25/f93+/r9uf90MURsx1q5BfnHd/l35vzZo4Rc0BmDl5YWu7L7l8XpNy+CXr7COx7JPozdwWmCaoasljAcPYkV9vC37A2q9qHmnixJq/F9frNJIaylOyhvhn++9r00qV19vbrF55q6zEzgAqzl/ojtl/B57dB9qYMhey9LaixfDvwX6OXy3POnnP1aOVyo=
+api: eJztWVtT4zgW/isqvyxUh9xDSLqo2sDATqb6QgG9L4SKFVuO1fiStWwgReW/73ck2XHo9DDTu4/0VHU7ks796NM5Z16cdCUynss0mfrO2AlkIlXoNBxfKC+TK9rA8m0o2IJ7DyLxmcejSLE8lIrFIg9Tn+UpM3RYFcwrskwkOcvEfwqhcsZBkwlPyEeh9xPxnLM0Ec1ZQmwzoVZposA/9dcsTCNfbY9ZHmPm2q95vl4Jl0G2y/1HnnhirnKeYynNmCsTtRJebpcaWrTr85y7NcaWE8RfgsZyOdIk5Z5qlGRemuQcbDWlTFZFTkZz2tTcaXnF11HK/Y8sAD+rwg/80iRa109D/Cy5ETlz6WShXPKiyz1PrHJjTCa+g5Grudb0xjfP2RNX7HuBX6ss9YRSwm8y8mYgMyxSiBos5j68KkAvoOu6YkC0NiA+ThGXAv4vhY+ZDJgk35N8qK6jkYJXwCVFPmVeJsg62uCrVSQ9nUD/QEJwL5SJYAcunRV+7bDdGrOIq21yrKWIfJzTKpE84buH2rMxzx7UaxF0zr2cTD9d/IbwqpT0LD2goKQJkdLOnQbgsz++lD+luAZ4EGkuwUVLfkwLLxQZfsBxvlQez7SKNtyljZnIiyzR/qBlIwD6hNwvvV4lTZNdi1Wa5YbnA9xcpl+yP2MaFc9CGW1JmHGovmSIsKBsszI0i+1dOnAnOpjwps6l68q3H2sicccewcQLebIUasc4rYx2462VxhZR6iEiRZLLaJsTCpDw44UFJTDE/jjDxXbGLw7dJQADfdZC2vquCGJeHAWnx5y+6I4DdNIFKW35yEwAn+4c4xLnvuEg7oCuXAqlqc36llrlmUyWoBZJEROlSW/NTvMFC/HM41VEp+3mZtNwcpnrpUsDhZsNLZae1RK67Tb9swuR5jjj1u86XYxL0igqVlXqlZFsQpNf9siu7XVs/FMP1BET6ztw+cofO0fhAEK8fZoAyL8GYP6WjiVqvm0N0lEmc+nXTkq4aSkyHMW1ijkc5hRYO+7/8FCdEzGb/sbSQCflguM2RHwtMvJ3ZV+v0+sNYRW8PqcgZNzL93lul/nE95EHquRdx6WSyY4Up/3sdSaTyfmw74+ORXvQPrkMzo7b/W5/1PNHnXZnODw+CzxfXJKLY7Wc03WCoX9bFc9LcTHN26CE/irfK4sYU/pxlj43GeGODzhS0qC71Aij3yZAFI9+aky3d9w5ESedi14w8PzLYTDon/f840EwvDzz2vwsGJx1OxcnARmj0WKOxFvsmPPXI/lFk1ZxJHYEd0+h9MKadfSYcd8396lSttPrVjrkMsblwMYvqXFbUhtN4F7NtUG6KAFPAf2UxFXROn1L5DODa71wV53hqH8yGA5H7Q1lu3icZ4AHnr4dZ0JflygMgcseeVSI17qQD1ive7RY4wUJxTMz3F7HrxN0eR+B6i5G3kgMg+NFf9HhPX+A71GbdxZdr+f3xSA4bg87J91Rj/cXA+/YH4oT7He6FFft9blElj7/kj+nRFlG1YSQx2myZPTEmNd7z/1q0IMEhMC5IEtj1t4xrV2H7c8l0JCrTa31tpvPZMKzNdNlHQJ7AfGZKGLtS2MRStD2MxVjUZQ+Ad4XqOaeUjqAKsuTMa6NL5dUSgDKGAXCvvAA2ZygtEEMfMH9hRCBrmB5WQuSwX1No8as2+02WGfYw1+jtn5Fur0ReE0SJuJVvq6IqAaGSqbu08ohTwLkny4XzItp3uF6DpQaOFuPXVkv1b04MfgPJ74F1+8+/lUfT83z62zu66vXuly4Nk+6rT76+wqOaQIskL4tEhvMtgn1MgxIXkQ+FbeoSLHIX1cdOQ63VhHezL31xk8ieZFlEAZcVHwpdkGG23eJRGr1aj7QZNoieux064hVvEM6qXge4lerakCVyFCcKl1aFFmEvTDPV+NWq9MdNtv4rzMetNt9eK/hUMF0vS02L0p1tmVhVeARggUGeK1a5wAWoSQzjme/395escnVFCqQfGMxpJ0021gCIAmUgUSf8FjflBVKZnHU1dtbRRU0fXp6anK93UyzZcvSqtan6fnFl5sLommGeRzp+mr3eb+alihYV+tG+4R27myhfrQko4/yNEVnZrS8Pyjl46qExaLppXHLM0a29pC18kyI1qMhbplq9YhY1L+PTDgObdNufrGsQP+Dyyd98/yVrvxspDRMMtoCpF4u2VmC6dAjqZCPgP2EuXtj7H7UDHLczQjlKK4/V3YCUeablVHOKGxf5F5//fTp29WcnDe/ubj+98X1/Nv1J5eJ5FFmaRJTpfTIM8kX0bbbuVojNfHkXBfUh/0r1Uqef/hQU4D6ZS0fgTLg8Ad/5Dc6gvr4LS6Q/bml8lO6F2NSbW1ZQMd/lrEx7gbEwAhcrIatdWL+YJszhYyz4xcfyOPlNFJI632btmGCl3R3+LKdsEhhWtA/br5+YQfIK9AP2Gd5dthkNYDGe4semOoKi4TAF42mBhH+f/j9BrCagFh4AYaBr9GjDLSugoQXprCLmtl12fCXtQUdNs299gUHd6pyTeYZirIbLkFf05hjWgXXdVc6JWaJjGmVpar6LCc8dNB2eqfYb9oMu5s5+3Nw5twTiZ2bnbKXmcWqmTNmMwtXM2czS5AFsP02K8R4ljD8qeJ5WklvEooeWPkfQG9xdOY0GIHjqfl5uMugmXGpxBzBmxvZB9UBkz2n26PEpdwuHVXJh5WUNbAJX3bXGkjnZVA7WG9WcYadnpK59XYTHjB0NVX2WGiiWln4UpM8LlXcHP7Uxj9nbsL/y8xFpMRfMuJ/lGPCerfNHfizlj06d+0srA6PdmSGiyXLAV8dnVWerpSeOy7T1Kfhq3kIICx37c2gURnoSQ6RHCgh2F2rWrg/aMK2JSF7dlSt4jWUzdh/PjysypVy4BTySM/tdNkOL8U8qT2y5XAFui9FvlPjvK5OanOm97H1+9j6fWz9Prb+m2Nr2/zUeqONrexfbJtyV/5/MvQeIfUvWHl5oVnjtyzabGgZ/LI11vFZFpj0C5xCtGE0E0Nf8yDW1IAYvDqimpG6DprwUMfyeiJMvbihmJSj7J+fva+1WFdfb25xeGHn8DEcgNWMP9EwHH+PHRrkavw082Rae3Ei+LdAIYp9w5P+/BfWg9vE
 sidebar_class_name: "post api-method"
 info_path: cartesi-rollups/_versioned_docs/version-2.0/api-reference/rollup/cartesi-rollup-http-api
 custom_edit_url: null
@@ -26865,7 +27240,7 @@ The backend calls this method to finish the current request and receive the next
 The response body holds the next request: `request_type` is `advance_state` or `inspect_state`, and `data` holds the request.
 For advance-state requests, `data` contains the input metadata and the payload; for inspect-state requests, only the payload.
 
-Set `status` to `accept` or `reject` for the request that was just processed. The status of the first call, made before any request was received, has no effect.
+Set `status` to `accept` or `reject` for the request that was just processed. The first call, made before any request was received, must use `accept`: if it rejects, the node fails to create the application's machine (`failed to create machine: last request yielded as rejected`) and marks the application as `FAILED`, so it processes no inputs.
 
 If an advance-state request is rejected, its notices and vouchers are discarded and the machine returns to the state it had before the input. Reports are kept.
 For an inspect-state request, the status is returned to the caller in the inspect response (`Accepted` or `Rejected`); an inspect never changes the machine state.
@@ -28331,7 +28706,15 @@ Create a `withdrawal.json` describing the guardian and the accounts-drive layout
 }
 ```
 
-The example start index is the one `cartesi build` (emulator 0.22) gives the accounts drive declared in [Creating the accounts drive](../../api-reference/backend/emergency-withdrawal.md#creating-the-accounts-drive): it places that drive, the second flash drive after the root drive, at `0xa0000000`. Compute yours from your own build, as described below.
+The start index depends on your machine's drive layout, not only on the accounts drive: a larger root drive, for example, moves the accounts drive to a higher address. The example value, `20480`, is the one `cartesi build` (emulator 0.22) gives the accounts drive declared in [Creating the accounts drive](../../api-reference/backend/emergency-withdrawal.md#creating-the-accounts-drive) next to the default root drive: it places that drive, the second flash drive after the root drive, at `0xa0000000`. With `extra_size = "300Mb"` on the same root drive, the accounts drive moves to `0xc0000000` and the start index becomes `24576`.
+
+Do not copy the example value: when `cartesi.toml` declares an accounts drive (`accounts_drive = true`), `cartesi build` ends by printing the accounts drive's location and the withdrawal config derived from it, including a line you can use as is:
+
+```shell
+--withdrawal-config '{"guardian":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","log2_leaves_per_account":0,"log2_max_num_of_accounts":12,"accounts_drive_start_index":20480,"withdrawal_output_builder":"0xB4D253c7a110241561B3eD6d632846dF7d4e9Af7"}'
+```
+
+Copy `accounts_drive_start_index`, `log2_max_num_of_accounts` and `log2_leaves_per_account` from that line into `withdrawal.json`. The `guardian` and `withdrawal_output_builder` it prints are devnet defaults (devnet account 1 and `TestUsdWithdrawalOutputBuilder`) unless you set them under `[withdrawal]` in `cartesi.toml`; replace them with your own for any other network.
 
 :::warning Check the config against your machine
 Nothing on chain or in the node CLI checks that this config points at your template's accounts drive: deployment only checks that the drive fits in the machine's memory. A wrong value can make every withdrawal fail, or make withdrawals pay out balances that are not your application's ledger.
@@ -28555,7 +28938,6 @@ jobs:
         uses: softprops/action-gh-release@v2.6.2
         with:
           files: release-assets/*
-          prerelease: ${{ contains(github.ref, '-rc') }}
           fail_on_unmatched_files: true
 ```
 
@@ -28577,7 +28959,7 @@ Pin the Cartesi CLI version, and the SDK image through the `sdk` key of `cartesi
 
 ### Release Job
 
-The release job downloads the build artifacts, prepares the release assets, and creates a GitHub release with the tag. It attaches the snapshot files and checksums, marking the release as prerelease if the tag contains `-rc`.
+The release job downloads the build artifacts, prepares the release assets, and creates a GitHub release with the tag. It attaches the snapshot files and checksums to the release.
 
 ## Release Management
 
@@ -28590,9 +28972,7 @@ The release job downloads the build artifacts, prepares the release assets, and 
    git push origin v1.0.0
    ```
 
-2. **Prereleases**: Use tags like `v1.0.0-rc` for release candidates
-
-3. **Release artifacts** will include:
+2. **Release artifacts** will include:
 
    - `snapshot.tar.gz` - Compressed snapshot
    - `snapshot.tar.gz.sha256` - Checksum file
@@ -28618,6 +28998,7 @@ Here is what the file controls at a high level:
 - **SDK version**: Which version of the Cartesi SDK to use when building your machine.
 - **Machine settings**: How the machine boots, how much RAM it has, what program it runs, and how it behaves.
 - **Drives**: The file systems attached to your machine, including your application code and any additional data.
+- **NVRAMs**: Raw byte ranges that the application accesses directly through Linux UIO devices.
 
 `cartesi build`, `cartesi shell` and `cartesi run` read `cartesi.toml` (`cartesi run` reads the `sdk` key and the `[withdrawal]` and `[prt]` tables, and rejects invalid keys); other commands, such as `cartesi hash`, `cartesi send` and `cartesi deposit`, read only the `sdk` key. By default, the CLI looks for a `cartesi.toml` in the project root, unless you point it to a different path using the `-c` or `--config` flag with a relative path to the configuration file. If no config file is found, the CLI applies sensible defaults, most of which are covered in the sections below. The default Cartesi templates do not include a `cartesi.toml` in the project root hence you manually create a configuration file when you have an explicit need for it.
 
@@ -28897,9 +29278,85 @@ A few options are shared across all builder types:
 
 **`extra_size`** adds free space beyond the actual content size. Useful for drives when you intend to convert to an ext2 format, it takes the actual size of the existing directory contents then adds the specified `extra_size` to it, allowing for future additions. Specified as a string like `"100Mb"` or `"50Mi"`.
 
+## NVRAM Configuration
+
+An NVRAM is a raw range of bytes that the guest application accesses through a Linux UIO device such as `/dev/uio0`. It has no file system and no mount point. This makes NVRAM suitable for applications that need direct, memory-mapped access without a page cache between the guest and the emulator.
+
+Define each NVRAM under `[nvrams.<label>]`. The label identifies the NVRAM in the machine configuration:
+
+```toml
+[nvrams.input]
+size = "4Ki"
+```
+
+NVRAM support requires Cartesi Machine `0.21.0` or later. The default SDK of Cartesi CLI 2.0.0-alpha.42, `cartesi/sdk:0.12.0-alpha.45`, ships emulator `0.22.0`; the emulator `0.20.0` of older SDKs has no `--nvram` option.
+
+### Create a zero-filled NVRAM
+
+Use `size` to create a new NVRAM whose bytes initially contain zeros:
+
+```toml
+[nvrams.input]
+size = "4Ki"
+```
+
+The size must be positive and divisible by 4 KiB. You can provide it as a byte count or as a string such as `"4Ki"`, `"8KiB"`, or `"1Mi"`.
+
+The CLI does not create an image file for a zero-filled NVRAM unless `shared` is enabled. Cartesi Machine allocates and initializes the byte range when it starts.
+
+### Initialize an NVRAM from a file
+
+Use `filename` when the NVRAM should begin with data from an existing raw image:
+
+```toml
+[nvrams.seed]
+filename = "./data/seed.raw"
+```
+
+The file size defines the NVRAM size and must be divisible by 4 KiB. The CLI copies the source file into the build output as `.cartesi/seed.raw`; the original file is not modified.
+
+You can also set `size` to validate the expected file size:
+
+```toml
+[nvrams.seed]
+filename = "./data/seed.raw"
+size = "8Ki"
+```
+
+When both fields are present, `size` must match the source file exactly.
+
+### Persist guest writes
+
+Set `shared = true` when writes from the guest must be stored in the NVRAM's image file:
+
+```toml
+[nvrams.output]
+size = "4Ki"
+shared = true
+user = "dapp"
+```
+
+The CLI creates `.cartesi/output.raw` during the build. Guest writes are applied directly to that file while the machine runs. A later `cartesi build` recreates the file, so copy any required output before rebuilding.
+
+The optional `user` field makes the selected guest user the owner of the NVRAM's `/dev/uioN` device, which is owned by `root` otherwise. Set it when the application runs without root privileges and needs to write to the device.
+
+### NVRAM rules
+
+The following rules apply to every NVRAM configuration:
+
+- Define at least one of `size` or `filename`.
+- Use a positive size divisible by 4 KiB.
+- Configure no more than eight NVRAMs.
+- Do not reuse a label from `[drives.<label>]`. Drives and NVRAMs share the same machine alias namespace.
+- Use a label of at most 31 characters made of lowercase letters, digits and hyphens, starting with a letter (no underscores). The emulator reserves the labels `nvramN` and `flashdriveN`.
+- NVRAMs are exposed as `/dev/uio0` through `/dev/uio7` in configuration order.
+- Access their contents with memory-mapped I/O (`mmap` the `/dev/uioN` device). They are not mounted as filesystems, and plain `read()` or `write()` calls on the device fail.
+
+An NVRAM can also be the emergency-withdrawal accounts drive: set `accounts_drive = true` (and optionally `accounts_drive_size`) under `[nvrams.<label>]`, and `cartesi build` prints the derived withdrawal configuration with the device as `/dev/uioN`. See [Testing emergency withdrawal locally](./emergency-withdrawal/local-testing.md#configure-the-accounts-drive).
+
 ## Putting It All Together: A Complete Example
 
-Here is a realistic `cartesi.toml` for a Python application that processes uploaded documents. It has a root drive built from a Dockerfile, an empty drive for temporary storage, and a pre built drive containing reference data.
+Here is a realistic `cartesi.toml` for a Python application that processes uploaded documents. It has a root drive built from a Dockerfile, an empty drive for temporary storage, a pre built drive containing reference data, and a shared NVRAM for raw output.
 
 ```toml
 # Pin the SDK version for reproducible builds
@@ -28940,6 +29397,12 @@ mount = "/tmp/processing"
 builder = "none"
 filename = "./data/reference-corpus.sqfs"
 mount = "/opt/data/reference"
+
+# Raw output written directly through a UIO device
+[nvrams.output]
+size = "4Ki"
+shared = true
+user = "dapp"
 ```
 
 In this setup:
@@ -28949,6 +29412,8 @@ The root drive is built from a Dockerfile that installs Python and copies in the
 The scratch drive is a 200 megabyte blank space where the application can write temporary files during document processing. Since it is empty, it starts fresh every time the machine boots.
 
 The reference drive contains a pre built SquashFS image with static reference data. Because this data does not change, using SquashFS keeps the image small and read only.
+
+The output NVRAM is exposed to the guest as a UIO device. Because it is shared, guest writes are stored in `.cartesi/output.raw` for the host to read after execution.
 
 ## Quick Reference
 
@@ -28977,8 +29442,12 @@ The reference drive contains a pre built SquashFS image with static reference da
 | `user`                  | `[drives.*]` | String           | Docker image user               | Owner of the files inside the drive                             |
 | `accounts_drive`        | `[drives.*]` | Boolean          | `false`                         | Mark the drive as the emergency-withdrawal accounts drive       |
 | `accounts_drive_size`   | `[drives.*]` | String or Number | Whole drive                     | Size of the account tree inside the accounts drive              |
+| `size`                  | `[nvrams.*]` | String or Number | Required without `filename`     | Positive byte length divisible by 4 KiB                         |
+| `filename`              | `[nvrams.*]` | String           | Required without `size`         | Existing raw image used to initialize the NVRAM                 |
+| `shared`                | `[nvrams.*]` | Boolean          | `false`                         | Store guest writes in the built NVRAM image                     |
+| `user`                  | `[nvrams.*]` | String           | `root`                          | Owner of the NVRAM's `/dev/uioN` device in the guest            |
 
-The CLI also accepts keys that this page does not cover: `env` and `env_file` in `[machine]`; `build_args`, `context`, `image` and `tags` for the docker builder; `format = "raw"` for the empty builder; and the `[nvrams]`, `[withdrawal]` and `[prt]` tables. For `accounts_drive`, `accounts_drive_size`, `mount = false` and `[withdrawal]`, see [Testing emergency withdrawal locally](./emergency-withdrawal/local-testing.md#configure-the-accounts-drive).
+The CLI also accepts keys that this page does not cover: `env` and `env_file` in `[machine]`; `build_args`, `context`, `image` and `tags` for the docker builder; `format = "raw"` for the empty builder; and the `[withdrawal]` and `[prt]` tables. For `accounts_drive`, `accounts_drive_size`, `mount = false` and `[withdrawal]`, see [Testing emergency withdrawal locally](./emergency-withdrawal/local-testing.md#configure-the-accounts-drive).
 
 ---
 
@@ -29332,7 +29801,7 @@ On the other hand, the `handle_inspect` function (the `inspect` handler in JavaS
 `cartesi build` installs the packages listed under `dependencies` in `package.json` inside an emulated RISC-V container, where pnpm can crash with a segmentation fault while it installs a large package such as `viem`. Add pure JavaScript packages as development dependencies instead, pinned to an exact version, and let rolldown bundle them into your application:
 
 ```shell
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then, in `rolldown.config.js` (`rolldown.config.ts` in the TypeScript template), leave only the native addon out of the bundle:
@@ -29431,12 +29900,15 @@ sudo apt-get install ./machine-emulator_${ARCH}.deb
 
 ### macOS
 
-Install with Homebrew:
+Install with Homebrew, from the Cartesi tap:
 
 ```sh
+brew trust cartesi/tap
 brew install cartesi/tap/cartesi-machine
 cartesi-machine --version
 ```
+
+Recent Homebrew versions refuse to load formulae from a third-party tap until you trust it, and stop with `Refusing to load formula … from untrusted tap cartesi/tap`. `brew trust cartesi/tap` trusts every formula of the tap; to trust only what this guide installs, run `brew trust --formula` with each formula the error names instead. On an older Homebrew without the `trust` command, skip that line.
 
 Homebrew always installs the tap's current emulator release and cannot install an older version of this formula. The tap ships 0.22.0 since [this formula revision](https://github.com/cartesi/homebrew-tap/blob/aef3af203d5bb93a803402dfad0008bf9f96f00b/Formula/cartesi-machine.rb). If `cartesi-machine --version` reports a version other than 0.22.x, uninstall it (`brew uninstall cartesi-machine cartesi-machine-emulator`) and build v0.22.0 from source as described below.
 
@@ -29449,7 +29921,7 @@ The recovery flow uses two command-line tools that ship together with the Cartes
 - **`cartesi-rollups-cli`** sends the on-chain transactions (foreclose, anchor the drive root, withdraw) and reads withdrawals;
 - **`cartesi-rollups-machine-tool`** reproduces the settled machine state (`replay`) and generates the accounts-drive proofs (`prove accounts-drive`).
 
-The node releases publish prebuilt packages only as Debian `.deb` files (amd64 and arm64). On macOS, and on other systems, you build the tools from source.
+The node releases publish prebuilt packages only as Debian `.deb` files (amd64 and arm64). On macOS, install them with Homebrew or build them from source.
 
 ### Linux (Debian or Ubuntu, amd64 or arm64)
 
@@ -29470,7 +29942,18 @@ sudo cp out/usr/bin/cartesi-rollups-cli out/usr/bin/cartesi-rollups-machine-tool
 
 ### macOS
 
-Build the tools from source. You need Go >= 1.27.3 and GNU Make >= 3.81. Install Go with Homebrew (macOS already ships GNU Make 3.81):
+Install the node with Homebrew, from the same Cartesi tap as the emulator (this installs all node binaries, including both tools):
+
+```sh
+brew install cartesi/tap/cartesi-rollups-node
+cartesi-rollups-cli --version
+```
+
+As with the emulator, Homebrew installs the tap's current release: the tap ships v2.0.0-alpha.14 since [this formula revision](https://github.com/cartesi/homebrew-tap/blob/08511ac81316caaef9d57fe29817781c99952477/Formula/cartesi-rollups-node.rb), with prebuilt bottles for Apple silicon on macOS 15 and 26; on other macOS versions Homebrew builds it from source. If another copy of the tools comes first in your `PATH`, Homebrew warns that its executables are shadowed: `which -a cartesi-rollups-cli` lists every copy, and the one listed first is the one that runs, so remove the other copy or put the Homebrew `bin` directory first. If `cartesi-rollups-cli --version` does not report `2.0.0-alpha.14`, use the build from source below.
+
+#### Build from source
+
+You need Go >= 1.27.3 and GNU Make >= 3.81. Install Go with Homebrew (macOS already ships GNU Make 3.81):
 
 ```sh
 brew install go
@@ -29687,7 +30170,7 @@ accounts_drive_size = "128Ki"  # only the balance records: 4096 accounts x 32 by
 # account_size = 32                                                         # bytes per account
 ```
 
-- `accounts_drive = true` marks the drive that holds the accounts. Only one can be marked, and it must be `builder = "empty"`, `format = "raw"` and not mounted.
+- `accounts_drive = true` marks the drive that holds the accounts. Only one drive or NVRAM can be marked, and a drive must be `builder = "empty"`, `format = "raw"` and not mounted. You can instead mark an [NVRAM](../advanced-configuration.md#nvram-configuration), for example `[nvrams.accounts]` with `size = "4Mi"`, `accounts_drive = true` and `accounts_drive_size = "128Ki"`: the guest then reaches it as a UIO device (`/dev/uio0` for the first NVRAM) instead of `/dev/pmem1`, which it must memory-map rather than read and write as a file, and `cartesi build` reports it as `accounts (nvram) → /dev/uioN`. The example on this page uses a flash drive.
 - `accounts_drive_size` limits the accounts drive to the beginning of a larger drive. Leave it out only if your balance records fill the whole drive. It must be a power of two, no larger than the drive.
 - `[withdrawal]` is optional. Each key overrides one value:
 
@@ -30147,8 +30630,9 @@ After foreclosure, users have two exits, and they cover different funds.
 
 1. the application was deployed with a valid [`WithdrawalConfig`](../../api-reference/contracts/withdrawal/withdrawal-config.md) (a guardian, an accounts-drive layout, and a withdrawal output builder);
 2. the guest application actually maintains the [accounts drive](../../api-reference/backend/emergency-withdrawal.md) in the layout the config describes;
-3. the application has been **foreclosed** by its guardian; and
-4. the account's balance is in the accounts drive of the last settled state.
+3. the application has been **foreclosed** by its guardian;
+4. the account's balance is in the accounts drive of the last settled state; and
+5. the account record ends with its owner's 20-byte address, so that the configured withdrawal output builder can decode it.
 
 **Deposit refund** returns a portal deposit (Ether, ERC-20, ERC-721, or ERC-1155) whose input was never finalized, for example one added in the epoch that was still open, or still being settled, when the application was foreclosed. Once the application is foreclosed, anyone can call [`issueRefund()`](../../api-reference/contracts/application.md#issuerefund) for such a deposit, and the asset goes back to the original depositor. Refunds are not automatic: someone has to send one transaction per deposit (see [step 7 of the recovery guide](./recovery-guide.md#step-7-refund-unfinalized-deposits)).
 
@@ -30192,7 +30676,7 @@ You need:
 - The application's **machine template** (the stored machine its template hash was computed from), and the emulator version it was built with;
 - Access to a **Cartesi Rollups Node database** that holds the application's inputs. `replay` (step 2) reads the inputs from the node's PostgreSQL database, given with `--database-connection` or the `CARTESI_DATABASE_CONNECTION` variable; it cannot rebuild them from the chain. If you cannot use the operator's node database, run your own node in reader mode (`CARTESI_FEATURE_CLAIM_SUBMISSION_ENABLED=false`) with the application registered (`cartesi-rollups-cli app register`, with `--prt` for a PRT application), and let it index and process the application's inputs up to the last accepted epoch.
 
-Only the proof generation (steps 2 and 3) needs that database. The on-chain steps need nothing but the contracts and an RPC endpoint; without a node database, pass the application's address, not its name, to `cartesi-rollups-cli`.
+Only the replay in step 2 needs that database: step 3 generates the proofs from the snapshot that the replay writes. The on-chain steps need nothing but the contracts and an RPC endpoint; without a node database, pass the application's address, not its name, to `cartesi-rollups-cli`.
 
 If no epoch of the application was ever accepted, the drive root is proven against the application's template hash, so the balances are those of the template, normally none. In that case there is usually nothing to withdraw, and deposits are returned with refunds (step 7).
 
@@ -30200,7 +30684,7 @@ This guide assumes the application already maintains its accounts drive in the l
 
 The on-chain steps (1, 4, 5, 6, and 7) can be run with either tool. Choose a tab in each step, and it applies to the others. Steps 2 and 3 use the machine tool either way. In the `cast` tabs, `<app-address>` is the application contract address, `<rpc-url>` is your base-layer RPC endpoint, and the private key is the guardian's (step 1) or your own (steps 4, 5, and 7).
 
-In the Cartesi CLI tabs, `cartesi-rollups-cli` sends to the RPC endpoint in `CARTESI_BLOCKCHAIN_HTTP_ENDPOINT` (or `--blockchain-http-endpoint`) and signs with the wallet set by the `CARTESI_AUTH_*` variables, the same way for every step:
+In the `cartesi-rollups-cli` tabs, the tool sends to the RPC endpoint in `CARTESI_BLOCKCHAIN_HTTP_ENDPOINT` (or `--blockchain-http-endpoint`) and signs with the wallet set by the `CARTESI_AUTH_*` variables, the same way for every step:
 
 - The default signer is a mnemonic: `CARTESI_AUTH_MNEMONIC`, with `CARTESI_AUTH_MNEMONIC_ACCOUNT_INDEX` to choose the account. To sign with a private key, set `CARTESI_AUTH_KIND=private_key` and `CARTESI_AUTH_PRIVATE_KEY`.
 - An application name, instead of an address, also needs `CARTESI_DATABASE_CONNECTION`.
@@ -30213,7 +30697,7 @@ In the Cartesi CLI tabs, `cartesi-rollups-cli` sends to the RPC endpoint in `CAR
 Signed by the guardian, freeze the application:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli foreclose <app-name-or-address>
@@ -30260,7 +30744,7 @@ CONSENSUS=$(cast call <app-address> 'getOutputsMerkleRootValidator()(address)' -
 cast call "$CONSENSUS" 'getLastFinalizedMachineMerkleRoot(address)(bytes32)' <app-address> --rpc-url <rpc-url>
 ```
 
-If the two differ, step 4 will revert: check the `--to-epoch` value and replay again. If the consensus returns zero, no epoch was ever accepted (see [Before you start](#before-you-start)).
+If the two differ, step 4 will revert: check the `--to-epoch` value and replay again. If the consensus returns zero, no epoch was ever accepted (see [Before you start](#before-you-start)): the application then proves against its template hash (`getTemplateHash()`), so instead of replaying, use an exact copy of the template snapshot (`cp -a <template-path> replay-snapshot`).
 
 :::note PRT applications
 For an application that uses PRT (Dave) consensus, `replay` runs a Lua script. It needs Lua 5.4 (`--lua`, default `lua5.4`) and the emulator's Lua modules (`--cartesi-sdk-root`, detected from the `cartesi-machine` installation when left out). See [Lua 5.4 (PRT applications only)](./installation-guide.md#lua-54-prt-applications-only).
@@ -30299,7 +30783,7 @@ The contracts accept other geometries and other output builders, but proving tho
 Record the accounts-drive root against the settled machine state. This is permissionless and only needs to happen once per foreclosed application:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli prove-drive-root <app-name-or-address> \
@@ -30327,7 +30811,7 @@ On success the contract stores the root and emits `AccountsDriveMerkleRootProved
 With the root anchored, withdraw the account:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli withdraw <app-name-or-address> \
@@ -30354,7 +30838,7 @@ The contract validates the account against the anchored root, builds the transfe
 ## Step 6: Verify
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 # the node indexes the on-chain Withdrawal event
@@ -30393,7 +30877,7 @@ With `--jsonrpc`, the CLI reads from the node's JSON-RPC API at `http://localhos
 Then send the refund:
 
 <Tabs groupId="recovery-tool">
-<TabItem value="cli" label="Cartesi CLI" default>
+<TabItem value="cli" label="cartesi-rollups-cli" default>
 
 ```sh
 cartesi-rollups-cli refund <app-name-or-address> <input-index> \
@@ -30446,7 +30930,7 @@ The primary requirements for building on Cartesi are:
 
 - Docker Desktop 4.x: The required tool to distribute the Cartesi Rollups framework and its dependencies.
 
-- Node and NPM: A JavaScript runtime needed to install Cartesi CLI and run various scripts. We recommend installing the **LTS version** to ensure best compatibility.
+- Node and NPM: A JavaScript runtime needed to install Cartesi CLI and run various scripts. Cartesi CLI 2.0.0-alpha.42 requires **Node.js 24 or later** (its `package.json` declares `"node": ">=24.0.0"`).
 
 - WSL2 and Ubuntu 24.04 LTS **(for Windows users only)**.
 
@@ -30471,11 +30955,11 @@ docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3 --install all
 
 ## Node and NPM
 
-To download the latest version of Node and NPM, visit [nodejs.org/en/download](https://nodejs.org/en/download).
+Cartesi CLI 2.0.0-alpha.42 requires Node.js 24 or later. To download Node and NPM, visit [nodejs.org/en/download](https://nodejs.org/en/download).
 
 After downloading, run the installer and follow the instructions to complete the installation.
 
-Verify the installation by running `node -v`, which will display the version of Node.js that was installed.
+Verify the installation by running `node -v`, which will display the version of Node.js that was installed: it must be `v24` or later.
 
 ## Cartesi CLI
 
@@ -30512,6 +30996,8 @@ Check the installed version with `cartesi --version`.
 
 :::note SDK image and emulator version
 Cartesi CLI 2.0.0-alpha.42 builds machines with the `cartesi/sdk:0.12.0-alpha.45` image by default, which ships rollups-node v2.0.0-alpha.14, Cartesi Machine emulator 0.22.0 and PRT 3.0.0-alpha.6. Machines built with an earlier CLI release (emulator 0.21) cannot be loaded by this node: rebuild and redeploy them. See [SDK Version](./advanced-configuration.md#sdk-version) to pin the SDK image in `cartesi.toml`.
+
+If a `cartesi-machine` executable is installed on your host, `cartesi build` uses it instead of the one in the SDK image, and it must be version 0.22: with an older one the build stops with `cartesi-machine 0.20.0 found, but ^0.22.0 is required` (with the version found). Upgrade it, or remove it from your `PATH` so that the CLI uses the SDK image.
 :::
 
 Cartesi CLI doctor is a diagnostic tool that declares whether your system is ready and set up for development.
@@ -31228,6 +31714,52 @@ Response:
 
 This command runs your backend compiled to RISC-V and packages it as a Cartesi machine. It is therefore important that after every code update, the application needs to be rebuilt then the run command executed again, the Cartesi CLI makes this process very easy and all you need do is hit the `<b>` button on your keyboard to trigger a rebuild and run command.
 
+### Configure claim acceptance timing
+
+Authority and Quorum consensus stage a claim before accepting it. Set the number of base-layer blocks in this waiting period with:
+
+```shell
+cartesi run --claim-staging-period 20
+```
+
+The default is `0`, which is convenient for local development. The option does not apply when the application uses PRT consensus.
+
+### Pass supported node variables
+
+The CLI can forward selected `CARTESI_*` variables from the host environment to the local Rollups Node. To see the allow-list for your installed CLI version, run:
+
+```shell
+cartesi run --list-supported-variables
+```
+
+The command prints JSON grouped by service and exits without starting the environment. Set an allowed variable in the same shell before running the application. For example:
+
+```shell
+export CARTESI_LOG_LEVEL=debug
+cartesi run
+```
+
+Variables outside the displayed allow-list are ignored. This prevents host settings that the local environment does not support from being passed into its services.
+
+### Check application status
+
+Run the following command from the application directory while the local environment is active:
+
+```shell
+cartesi status
+```
+
+The first line reports whether the project is running. Each deployed application then appears with four fields:
+
+| Field | Meaning |
+| --- | --- |
+| `Machine` | The application's machine template hash |
+| `Address` | The deployed Application contract address |
+| `Status` | The node's application state, such as `OK`, `FAILED`, `DIVERGED`, or `CORRUPTED` |
+| `Enabled` | Whether the node is actively processing the application |
+
+For an application whose status is not `OK`, the command also prints the reason. Use `cartesi status --json` when another tool needs to consume the result. It returns the environment `status` and a `deployments` array containing the same application data.
+
 ### Overview of Node Services
 
 The `cartesi run` command activates several services essential for node operation: some of these services are not activated by default and can be activated by adding them to the `--services` flag when starting your application. The below command starts your application with all available services:
@@ -31503,6 +32035,16 @@ cartesi send --encoding <encoding> <Input>
 
 For the above command, you replace `<encoding>` with your input format choice (`hex`, `string`, `abi` or `abi-packed`), then replace `<Input>` with your actual input text.
 
+The `abi` and `abi-packed` encodings also need `--abi-params`, the list of parameter types and names, and take the values as one comma-separated argument; without `--abi-params` the command stops with `Undefined input-abi-params`. For example:
+
+```shell
+cartesi send --encoding abi --abi-params "uint256 a, address b" "42,0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+
+cartesi send --encoding abi-packed --abi-params "uint256 a, address b" "42,0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+```
+
+The first command sends the standard ABI encoding, 64 bytes with each value padded to 32 bytes; the second sends the packed encoding, 52 bytes (32 for the `uint256` and 20 for the address).
+
 :::note Sending Input from the Cartesi CLI?
 Ensure you're calling the send command from the root directory of your project else, you would need to provide the project RPC_URL and application address to interact with the application from any random terminal.
 :::
@@ -31577,6 +32119,22 @@ Response:
 ```
 
 The `cartesi deposit` command by default sends from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`; pass `--from` to choose another account, but not account 0, which the local node uses, see [Initiate an advance request](#initiate-an-advance-request)), and uses the default test erc20 and erc721 contract to interact with your application, but this can all be modified to fit your purpose better.
+
+The devnet test tokens start with no supply, so on a fresh devnet `cartesi deposit erc20` stops with `✖ Insufficient balance` and `cartesi deposit erc721` with `✖ Token 1 does not exist`. Their mint functions are public: mint to devnet account 8 first, then deposit. Passing the amount or token ID as an argument does not skip the token address prompt; pass `--token` as well to run without prompts:
+
+```shell
+cast send $(cartesi address-book TestToken) "mint(uint256)" 1000000000000000000000 \
+  --rpc-url http://127.0.0.1:6751/anvil \
+  --private-key 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
+cast send $(cartesi address-book TestNFT) "mint(uint256)" 1 \
+  --rpc-url http://127.0.0.1:6751/anvil \
+  --private-key 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
+
+cartesi deposit erc20 100 --token $(cartesi address-book TestToken)
+cartesi deposit erc721 1 --token $(cartesi address-book TestNFT)
+```
+
+The private key is the one of devnet account 8. See [Using the CLI test tokens](../tutorials/utilizing-the-cli-test-tokens.md) for the other mint functions and the ERC-1155 token.
 
 ---
 
@@ -32789,6 +33347,7 @@ while True:
 <!-- source: https://docs.cartesi.io/cartesi-rollups/2.0/development/snippets/implementing_outputs_rs/ -->
 
 ```rust
+// Cargo.toml: ethers-core = "=2.0.14", hex = "=0.4.3" (json, hyper and tokio come with the Rust template)
 use json::{object, JsonValue};
 use std::env;
 use ethers_core::abi::{encode, Token};
@@ -33781,18 +34340,18 @@ Related: [libcmt bindings](https://github.com/Mugen-Builders/libcmt-bindings/tre
 
 ## Python-Cartesi
 
-Python framework with local testing helpers and control over inputs and outputs. Install it with one of the following, depending on the extras you need (`machine` and `machine-asset`). `--find-links` supplies pre-built RISC-V wheels.
+Python framework with local testing helpers and control over inputs and outputs. Install it with one of the following, depending on the extras you need (`machine` and `machine-asset`). `--find-links` supplies pre-built RISC-V wheels. The distribution is named `python-cartesi` (pip rejects a requirement named `cartesi`), and the package is imported as `cartesi`. Installing from git needs `git` in the image.
 
 ```bash
-pip3 install "cartesi @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
+pip3 install "python-cartesi @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
 ```
 
 ```bash
-pip3 install "cartesi[machine] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
+pip3 install "python-cartesi[machine] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
 ```
 
 ```bash
-pip3 install "cartesi[machine-asset] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
+pip3 install "python-cartesi[machine-asset] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
 ```
 
 - [GitHub](https://github.com/prototyp3-dev/python-cartesi/tree/v0.2.1)
@@ -33890,7 +34449,7 @@ resources:
       title: Honeypot dApp
 ---
 
-Cartesi Rollups are app-specific execution environments that can be deployed as L2, L3, or sovereign rollups. It's not your typical L1 blockchain, so the idea of a "Mainnet launch" is slightly different. What goes to mainnet are the dApps built using Cartesi! And with the launch of the Honeypot dApp, Cartesi Rollups is officially ready for mainnet!
+Cartesi Rollups are app-specific execution environments that can be deployed as L2, L3, or sovereign rollups. It's not your typical L1 blockchain, so the idea of a "Mainnet launch" is slightly different. What goes to mainnet are the dApps built using Cartesi, such as the Honeypot dApp, which runs on mainnet with an earlier Cartesi Rollups release.
 
 ## About Mainnet 
 
@@ -33957,7 +34516,7 @@ This guide describes the current v2.0 release set: rollups-node `v2.0.0-alpha.14
 - Listens to voucher execution events. See [Execution event](#execution-event).
 - Checks if a voucher was executed. See [Execution check](#execution-check).
 - Uses inspect `GET /inspect/<payload>`. See [Inspect calls](#inspect-calls).
-- Uses `@cartesi/wagmi`, `@cartesi/viem`, or another TypeScript client. See [TypeScript applications](#typescript-applications).
+- Uses `@cartesi/wagmi`, `@cartesi/viem` (early 2.0 alpha clients), or another TypeScript client. See [TypeScript applications](#typescript-applications).
 
 :::note High-level frameworks
 If you use a framework such as Deroll, Python-Cartesi or Cartesapp (see [community tools](./community-tools.md)), check whether the version you use already implements these changes before rewriting backend or frontend code by hand. Deroll, for example, targets Rollups 2.0 in its `2.0.0-alpha` releases, while its 1.0.0 release targets Rollups 1.x.
@@ -34355,11 +34914,11 @@ Inspect reports are returned only in the response: the node does not store them.
 
 ## TypeScript applications
 
-v1.5 frontends typically called GraphQL directly, or used `@cartesi/viem` and `@cartesi/wagmi`. Those two packages are not updated for the v2.0 release set: their last releases target an earlier contracts release, so inputs and deposits sent with them go to addresses with no code on a current deployment.
+v1.5 frontends typically called GraphQL directly. Some frontends written for early 2.0 alphas used `@cartesi/viem` and `@cartesi/wagmi` (npm only has `2.0.0-alpha` versions of them). Those two packages are not updated for the current release set: their last releases target an earlier contracts release, so inputs and deposits sent with them go to addresses with no code on a current deployment.
 
 Use the packages from [cartesi/rollups-ts](https://github.com/cartesi/rollups-ts/tree/37b2cb38228e08d4a87d2f1c1f63c91e57743cb4) instead. They wrap the node's JSON-RPC API, the input box, the portals and output execution.
 
-| Role | v1.5 package | v2.0 package |
+| Role | Earlier package | Current package |
 | :-- | :-- | :-- |
 | viem client for the base layer and the node | `@cartesi/viem` | [`@cartesi/client@2.0.0-alpha.41`](https://github.com/cartesi/rollups-ts/tree/37b2cb38228e08d4a87d2f1c1f63c91e57743cb4/packages/client) |
 | React / wagmi hooks | `@cartesi/wagmi` | [`@cartesi/react@2.0.0-alpha.45`](https://github.com/cartesi/rollups-ts/tree/37b2cb38228e08d4a87d2f1c1f63c91e57743cb4/packages/react) |
@@ -34374,7 +34933,7 @@ Install them with an explicit version: their `latest` tag on npm points to an em
 id: calculator
 title: Build a Calculator Application
 resources:
-  - url: https://github.com/Mugen-Builders/calculator/tree/2f7e0ec2906d82de4b900c6f5f1820538499e7bd
+  - url: https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/calculator
     title: Source code for the Calculator App
 ---
 
@@ -34738,7 +35297,7 @@ You can also [query a single notice or voucher by its output index](../developme
 Congratulations, you have successfully built a dApp on Cartesi Rollups!
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/calculator)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/calculator)!
 :::
 
 ---
@@ -34756,6 +35315,10 @@ resources:
     title: Account Abstraction Script demo
 unlisted: true
 ---
+
+:::danger Not available with the current release
+This page is kept for reference and is not part of the 2.0 documentation navigation. The account abstraction services (`--services bundler,paymaster`) do not start on the Cartesi CLI 2.0.0-alpha.42 devnet, and the devnet has no EntryPoint or paymaster contracts, so the steps below do not work with the current release.
+:::
 
 This tutorial will guide you through utilizing the account abstraction (AA) feature of the CLI to interact with your application while testing locally.
 
@@ -34798,7 +35361,7 @@ This command would create a new React application with a simple UI and wallet co
 Next, we install other dependencies we would be using by running this code in the terminal:
 
 ```shell
-    npm i permissionless@0.2.47 viem@2.28.0 @zerodev/sdk@5.4.36 @zerodev/ecdsa-validator@5.4.8
+    npm i permissionless@0.2.47 viem@2.57.20 @zerodev/sdk@5.4.36 @zerodev/ecdsa-validator@5.4.8
 ```
 
 This command installs four different dependencies this project will be utilizing. Permissionless, and the two zerodev dependencies can be replaced with the packages for any other AA SDK you decide to use. For this tutorial we’ll be using zerodev, and as such, we’ve installed the zerodev sdk and the ecdsa-validator dependencies. 
@@ -35472,12 +36035,12 @@ First, set up your Cartesi project as described in the [Ether wallet tutorial](.
 ```bash
 cartesi create erc-1155-token-wallet --template typescript
 cd erc-1155-token-wallet
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the configuration shown in the [Ether wallet tutorial](./ether-wallet.md#setting-up-the-project), which sets `external: ["@cartesi/rollup"]`.
 
-Single deposits use packed fields (`token`, `sender`, `tokenId`, `value`) with an optional standard-ABI tail; batch deposits use packed `token` and `sender` followed by ABI-encoded `tokenIds`, `values`, and optional data fields. See [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` or `safeBatchTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
+Single deposits start with 104 packed bytes (`token`, `sender`, `tokenId`, `value`), followed by the standard ABI encoding of the `baseLayerData` and `execLayerData` byte arrays; batch deposits use packed `token` and `sender` followed by the ABI encoding of `tokenIds`, `values`, `baseLayerData` and `execLayerData`. The data fields are always encoded, even when empty: a single deposit without extra data still carries 128 bytes after the packed fields. See [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` or `safeBatchTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
 
 ## Building the ERC1155 wallet
 
@@ -35752,6 +36315,8 @@ Create `src/index.ts` to wire deposits from both portals and user operations sen
 
 :::note Portal addresses
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `Erc1155SinglePortal` and `Erc1155BatchPortal` addresses into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the tokens to the application contract, where the wallet never credits them.
 :::
 
 ```typescript
@@ -36053,19 +36618,19 @@ Non-interactive examples (from project root):
 
 ```bash
 cartesi send --encoding string \
-  '{"operation":"transfer","mode":"single","erc1155":"0xTokenAddress","to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","tokenId":"1","amount":"5"}' \
+  '{"operation":"transfer","mode":"single","erc1155":"0xAaE893D28b7645B5E09bc16688dddd451aC89C19","to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","tokenId":"1","amount":"5"}' \
   --project-name erc-1155-token-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
 ```bash
 cartesi send --encoding string \
-  '{"operation":"withdraw","mode":"batch","erc1155":"0xTokenAddress","tokenIds":["1","2"],"amounts":["5","10"]}' \
+  '{"operation":"withdraw","mode":"batch","erc1155":"0xAaE893D28b7645B5E09bc16688dddd451aC89C19","tokenIds":["1","2"],"amounts":["5","10"]}' \
   --project-name erc-1155-token-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
-Replace `0xTokenAddress` with `TestMultiToken` from `cartesi address-book`. Both commands send from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`), the account that made the deposits above, so the wallet debits that account. If you pass `--from` to send from another account, the application debits that account instead, and rejects the input with a report when it does not hold the tokens in the wallet.
+`0xAaE893D28b7645B5E09bc16688dddd451aC89C19` is `TestMultiToken` on the CLI devnet (see `cartesi address-book`). Both commands send from devnet account 8 (`0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`), the account that made the deposits above, so the wallet debits that account. If you pass `--from` to send from another account, the application debits that account instead, and rejects the input with a report when it does not hold the tokens in the wallet.
 
 ### Using the explorer
 
@@ -36076,6 +36641,10 @@ cartesi run --services explorer
 ```
 
 The local explorer is at `http://localhost:6751/explorer` (see [running an application](../development/running-an-application.md)).
+
+:::info Repo Link
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/erc-1155-token-wallet)!
+:::
 
 ---
 
@@ -36106,7 +36675,7 @@ corepack enable pnpm
 Now, install [`viem`](https://viem.sh/) as a development dependency:
 
 ```bash
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the following, so that rolldown bundles viem into your application and only leaves out the `@cartesi/rollup` native addon:
@@ -36321,6 +36890,8 @@ The [`Erc20Portal`](../api-reference/contracts/portals/Erc20Portal.md) contract 
 
 :::note Erc20Portal address
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `Erc20Portal` address for your network into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the tokens to the application contract, where the wallet never credits them.
 :::
 
 ```typescript
@@ -36547,7 +37118,7 @@ The local explorer is then available at `http://localhost:6751/explorer` (same p
 You can execute your vouchers via the explorer to complete the withdrawal. A voucher becomes executable only after [its epoch](../api-reference/backend/vouchers.md#epoch-configuration) closes and the epoch's claim is accepted on-chain; until then, execution reverts.
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/erc-20-token-wallet)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/erc-20-token-wallet)!
 :::
 
 ---
@@ -36568,12 +37139,12 @@ First, set up your Cartesi project as described in the [Ether wallet tutorial](.
 ```bash
 cartesi create erc-721-token-wallet --template typescript
 cd erc-721-token-wallet
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the configuration shown in the [Ether wallet tutorial](./ether-wallet.md#setting-up-the-project), which sets `external: ["@cartesi/rollup"]`.
 
-ERC-721 deposit payloads use packed fields (`token`, `sender`, `tokenId`) with an optional standard-ABI tail; see [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
+ERC-721 deposit payloads start with 72 packed bytes (`token`, `sender`, `tokenId`), followed by the standard ABI encoding of the `baseLayerData` and `execLayerData` byte arrays. That tail is always there: a deposit without extra data still carries 128 more bytes (two offsets and two zero lengths), so do not expect the payload to be exactly 72 bytes; see [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
 
 ## Building the ERC721 wallet
 
@@ -36584,22 +37155,22 @@ import type { Address } from "viem";
 
 export class Balance {
   private account: string;
-  private erc721Tokens: Map<Address, Set<number>>;
+  private erc721Tokens: Map<Address, Set<bigint>>;
 
-  constructor(account: string, erc721Tokens: Map<Address, Set<number>>) {
+  constructor(account: string, erc721Tokens: Map<Address, Set<bigint>>) {
     this.account = account;
     this.erc721Tokens = erc721Tokens;
   }
 
-  listErc721(): Map<Address, Set<number>> {
+  listErc721(): Map<Address, Set<bigint>> {
     return this.erc721Tokens;
   }
 
-  getErc721Tokens(erc721: Address): Set<number> | undefined {
+  getErc721Tokens(erc721: Address): Set<bigint> | undefined {
     return this.erc721Tokens.get(erc721);
   }
 
-  addErc721Token(erc721: Address, tokenId: number): void {
+  addErc721Token(erc721: Address, tokenId: bigint): void {
     if (!this.erc721Tokens.has(erc721)) {
       this.erc721Tokens.set(erc721, new Set());
     }
@@ -36613,7 +37184,7 @@ export class Balance {
     }
   }
 
-  removeErc721Token(erc721: Address, tokenId: number): void {
+  removeErc721Token(erc721: Address, tokenId: bigint): void {
     if (!this.erc721Tokens.has(erc721)) {
       throw new Error(
         `Failed to remove token ${erc721}, id:${tokenId} from ${this.account}: Collection not found`,
@@ -36629,7 +37200,7 @@ export class Balance {
 }
 ```
 
-The `Balance` class represents an account's balance. It contains a map of ERC721 tokens and their corresponding token IDs.
+The `Balance` class represents an account's balance. It contains a map of ERC721 tokens and their corresponding token IDs. Token IDs are `uint256` values, so the wallet keeps them as `bigint` from the deposit payload to the voucher: a JavaScript `number` is exact only up to 2^53, and would turn token ID `9007199254740993` into `9007199254740992`.
 
 Now, create a file named `wallet.ts` in the `src/wallet` directory and add the following code:
 
@@ -36665,10 +37236,10 @@ export class Wallet {
   getErc721Balance(
     address: Address,
     erc721: Address,
-  ): { address: string; erc721: string; tokenIds: number[] } {
+  ): { address: string; erc721: string; tokenIds: string[] } {
     const balance = this.getOrCreateBalance(address);
-    const tokens = balance.getErc721Tokens(erc721) || new Set<number>();
-    const tokenIdsArray = Array.from(tokens);
+    const tokens = balance.getErc721Tokens(erc721) || new Set<bigint>();
+    const tokenIdsArray = Array.from(tokens, (id) => id.toString());
 
     const result = {
       address: address,
@@ -36690,17 +37261,17 @@ export class Wallet {
     return this.depositErc721(account, erc721, tokenId);
   }
 
-  private parseErc721Deposit(payload: Hex): [Address, Address, number] {
+  private parseErc721Deposit(payload: Hex): [Address, Address, bigint] {
     const erc721 = getAddress(sliceHex(payload, 0, 20));
     const account = getAddress(sliceHex(payload, 20, 40));
-    const tokenId = Number(BigInt(sliceHex(payload, 40, 72)));
+    const tokenId = BigInt(sliceHex(payload, 40, 72));
     return [erc721, account, tokenId];
   }
 
   private depositErc721(
     account: Address,
     erc721: Address,
-    tokenId: number,
+    tokenId: bigint,
   ): string {
     const balance = this.getOrCreateBalance(account);
     balance.addErc721Token(erc721, tokenId);
@@ -36719,14 +37290,14 @@ export class Wallet {
     application: Address,
     account: Address,
     erc721: Address,
-    tokenId: number,
+    tokenId: bigint,
   ): Voucher {
     const balance = this.getOrCreateBalance(account);
     balance.removeErc721Token(erc721, tokenId);
     const call = encodeFunctionData({
       abi: erc721Abi,
       functionName: "safeTransferFrom",
-      args: [application, account, BigInt(tokenId)],
+      args: [application, account, tokenId],
     });
     console.log("Voucher creation success", {
       destination: erc721,
@@ -36744,7 +37315,7 @@ export class Wallet {
     from: Address,
     to: Address,
     erc721: Address,
-    tokenId: number,
+    tokenId: bigint,
   ): string {
     const balanceFrom = this.getOrCreateBalance(from);
     const balanceTo = this.getOrCreateBalance(to);
@@ -36779,6 +37350,8 @@ The [`Erc721Portal`](../api-reference/contracts/portals/Erc721Portal.md) contrac
 
 :::note Erc721Portal address
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `Erc721Portal` address for your network into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the NFT to the application contract, where the wallet never credits it.
 :::
 
 ```typescript
@@ -36826,7 +37399,7 @@ const handleAdvance = (request: AdvanceRequest): boolean => {
         owner,
         getAddress(to),
         getAddress(erc721),
-        Number(tokenId),
+        BigInt(tokenId),
       );
       rollup.emitNotice(stringToHex(transfer));
     } else if (operation === "withdraw") {
@@ -36836,7 +37409,7 @@ const handleAdvance = (request: AdvanceRequest): boolean => {
         request.appContract,
         owner,
         getAddress(erc721),
-        Number(tokenId),
+        BigInt(tokenId),
       );
       rollup.emitVoucher(voucher);
     } else {
@@ -37005,7 +37578,7 @@ The local explorer is then available at `http://localhost:6751/explorer` (same p
 You can execute your vouchers via the explorer to complete the withdrawal. A voucher becomes executable only after [its epoch](../api-reference/backend/vouchers.md#epoch-configuration) closes and the epoch's claim is accepted on-chain; until then, execution reverts.
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/erc-721-token-wallet)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/erc-721-token-wallet)!
 :::
 
 ---
@@ -37039,7 +37612,7 @@ corepack enable pnpm
 Now, install [`viem`](https://viem.sh/) as a development dependency:
 
 ```bash
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the following, so that rolldown bundles viem into your application and only leaves out the `@cartesi/rollup` native addon:
@@ -37206,6 +37779,8 @@ The [`EtherPortal`](../api-reference/contracts/portals/EtherPortal.md) contract 
 
 :::note EtherPortal address
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `EtherPortal` address for your network into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the Ether to the application contract, where the wallet never credits it.
 :::
 
 ```typescript
@@ -37325,12 +37900,12 @@ cartesi deposit ether
 Non-interactive alternative (with `cartesi run` up). Run from your **project root** directory so the CLI can resolve the application address:
 
 ```bash
-cartesi deposit ether 1 \
+cartesi deposit ether 2 \
   --project-name ether-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
-Change the amount (`1` = 1 ETH) as needed. Use your project name in `--project-name` if it differs from `ether-wallet`.
+This deposits 2 ETH, enough for the 1 ETH transfer and the 1 ETH withdrawal below. Change the amount (`2` = 2 ETH) as needed. Use your project name in `--project-name` if it differs from `ether-wallet`.
 
 ### Balance checks (used in Inspect requests)
 
@@ -37342,7 +37917,7 @@ curl -X POST http://127.0.0.1:6751/inspect/ether-wallet \
   -d '0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f'
 ```
 
-The node passes the request body to your application unchanged as the inspect payload, so the body is the address to query as plain text (here `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`). Replace the inspect path if your project name is not `ether-wallet` (see the URL printed by `cartesi run`).
+Wait a few seconds after a deposit before you query: until the node has processed the deposit input, the balance is still `0`. The node passes the request body to your application unchanged as the inspect payload, so the body is the address to query as plain text (here `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`). Replace the inspect path if your project name is not `ether-wallet` (see the URL printed by `cartesi run`).
 
 ### Transfer and Withdrawals
 
@@ -37396,7 +37971,7 @@ The local explorer is then available at `http://localhost:6751/explorer` (same p
 You can execute your vouchers via the explorer to complete the withdrawal. A voucher becomes executable only after [its epoch](../api-reference/backend/vouchers.md#epoch-configuration) closes and the epoch's claim is accepted on-chain; until then, execution reverts.
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/ether-wallet)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/ether-wallet)!
 :::
 
 ---
@@ -37445,7 +38020,7 @@ For simplicity, our marketplace will support only:
   - Is the NFT still listed?
   - Does the user have enough deposited tokens?
 
-- If the transaction is valid, the marketplace transfers the payment token to the seller then creates a voucher that sends the purchased NFT to the buyer.
+- If the transaction is valid, the marketplace moves the price from the buyer's balance to the seller's balance inside the application (an internal credit: no ERC-20 voucher is emitted, so the seller's tokens stay in the application) then creates a voucher that sends the purchased NFT to the buyer.
 
 - If a check fails, the application emits a report with the reason and rejects the input.
 
@@ -37547,7 +38122,7 @@ Since this project would be covering hex payload encoding and decoding, as well 
 <pre><code>
 
 ```shell
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 ```javascript
@@ -37980,9 +38555,11 @@ cd my-cartesi-webapp
 The template lists every dependency as `latest`. Install the Cartesi packages and pin all dependencies to the versions this guide was tested with:
 
 ```bash
-pnpm add --save-exact react@19.3.1 react-dom@19.3.1 wagmi@3.7.11 viem@2.57.20 @tanstack/react-query@5.107.1 @cartesi/react@2.0.0-alpha.45 @cartesi/client@2.0.0-alpha.41
-pnpm add --save-dev --save-exact typescript@7.0.2 vite@8.3.8 @vitejs/plugin-react@6.3.0 @types/react@19.3.0 @types/react-dom@19.3.0 @wagmi/cli@2.10.1
+pnpm add --save-exact --allow-build=esbuild react@19.3.1 react-dom@19.3.1 wagmi@3.7.11 viem@2.57.20 @tanstack/react-query@5.107.1 @cartesi/react@2.0.0-alpha.45 @cartesi/client@2.0.0-alpha.41
+pnpm add --save-dev --save-exact --allow-build=esbuild typescript@7.0.2 vite@8.3.8 @vitejs/plugin-react@6.3.0 @types/react@19.3.0 @types/react-dom@19.3.0 @wagmi/cli@2.10.1
 ```
+
+`--allow-build=esbuild` lets the install script of esbuild, a dependency of the template's tooling, run. pnpm 12 stops both commands with `Ignored build scripts: esbuild@…` without it; pnpm 10 only prints a warning. These commands were tested with pnpm 10.34.9 and 12.21.0.
 
 `@cartesi/client` is installed directly (and not only as a dependency of `@cartesi/react`) because the components import its ABIs and helpers.
 
@@ -39684,7 +40261,9 @@ func HandleAdvance(data *rollups.AdvanceResponse) error {
 		return err
 	}
 
-	result, err := evaluable.Evaluate(nil)
+	// An empty parameter map (not nil) makes an unknown identifier such as `abc`
+	// an evaluation error instead of a panic
+	result, err := evaluable.Evaluate(map[string]interface{}{})
 	if err != nil {
 		report := rollups.ReportRequest{Payload: rollups.Str2Hex(fmt.Sprintf("evaluation error: %v", err))}
 		_, _ = rollups.SendReport(&report)
@@ -42076,6 +42655,7 @@ while True:
 use json::{object, JsonValue};
 use std::env;
 use ethers_core::abi::{encode, Token};
+use ethers_core::types::U256;
 use ethers_core::utils::id;
 use hex;
 
@@ -42088,12 +42668,12 @@ pub struct Storage {
     pub erc721_token: String,
     pub erc20_token: String,
     pub app_address: String,
-    pub list_price: u128,
-    pub listed_tokens: Vec<u128>,
+    pub list_price: U256,
+    pub listed_tokens: Vec<U256>,
 
-    pub users_erc20_token_balance: std::collections::HashMap<String, u128>,
-    pub user_erc721_token_balance: std::collections::HashMap<String, Vec<u128>>,
-    pub erc721_id_to_owner_address: std::collections::HashMap<u128, String>,
+    pub users_erc20_token_balance: std::collections::HashMap<String, U256>,
+    pub user_erc721_token_balance: std::collections::HashMap<String, Vec<U256>>,
+    pub erc721_id_to_owner_address: std::collections::HashMap<U256, String>,
 }
 
 impl Storage {
@@ -42102,7 +42682,7 @@ impl Storage {
         erc20_portal_address: String,
         erc721_token: String,
         erc20_token: String,
-        list_price: u128
+        list_price: U256
     ) -> Self {
         Storage{
             erc20_portal_address: erc20_portal_address.to_lowercase(),
@@ -42118,25 +42698,25 @@ impl Storage {
         }
     }
 
-    fn get_listed_tokens(&self) -> Vec<&u128> {
+    fn get_listed_tokens(&self) -> Vec<&U256> {
         self.listed_tokens.iter().collect()
     }
 
-    fn get_erc721_token_owner(&self, token_id: u128) -> Option<&String> {
+    fn get_erc721_token_owner(&self, token_id: U256) -> Option<&String> {
         self.erc721_id_to_owner_address.get(&token_id)
     }
 
-    fn get_user_erc20_token_balance(&self, user_address: &str) -> u128 {
-        *self.users_erc20_token_balance.get(&user_address.to_lowercase()).unwrap_or(&0)
+    fn get_user_erc20_token_balance(&self, user_address: &str) -> U256 {
+        self.users_erc20_token_balance.get(&user_address.to_lowercase()).copied().unwrap_or_default()
     }
 
-    fn increase_user_balance(&mut self, user_address: String, amount: u128) -> Result<(), String> {
-        let balance = self.users_erc20_token_balance.entry(user_address.to_lowercase()).or_insert(0);
-        *balance = balance.checked_add(amount).ok_or("Balance does not fit in u128")?;
+    fn increase_user_balance(&mut self, user_address: String, amount: U256) -> Result<(), String> {
+        let balance = self.users_erc20_token_balance.entry(user_address.to_lowercase()).or_insert_with(U256::zero);
+        *balance = balance.checked_add(amount).ok_or("Balance overflow")?;
         Ok(())
     }
 
-    fn deposit_erc721_token(&mut self, user_address: String, token_id: u128) {
+    fn deposit_erc721_token(&mut self, user_address: String, token_id: U256) {
         let zero_address = ZERO_ADDRESS.to_string();
         if self.get_erc721_token_owner(token_id) == Some(&zero_address) {
             self.change_erc721_token_owner(token_id, user_address, zero_address);
@@ -42149,13 +42729,13 @@ impl Storage {
         }
     }
 
-    fn list_token_for_sale(&mut self, token_id: u128) {
+    fn list_token_for_sale(&mut self, token_id: U256) {
         if !self.listed_tokens.contains(&token_id) {
             self.listed_tokens.push(token_id);
         }
     }
 
-    fn reduce_user_balance(&mut self, user_address: &str, amount: u128) -> Result<(), String> {
+    fn reduce_user_balance(&mut self, user_address: &str, amount: U256) -> Result<(), String> {
         let balance = self.get_user_erc20_token_balance(user_address);
         if balance < amount {
             return Err(format!("User {} has insufficient balance", user_address));
@@ -42164,7 +42744,7 @@ impl Storage {
         Ok(())
     }
 
-    fn change_erc721_token_owner(&mut self, token_id: u128, new_owner: String, old_owner: String) {
+    fn change_erc721_token_owner(&mut self, token_id: U256, new_owner: String, old_owner: String) {
        if let Some(owner) =  self.erc721_id_to_owner_address.get_mut(&token_id) {
             *owner = new_owner.clone();
        }
@@ -42178,7 +42758,7 @@ impl Storage {
         }
     }
 
-    fn purchase_erc721_token(&mut self, buyer_address: &str, token_id: u128) -> Result<(), String> {
+    fn purchase_erc721_token(&mut self, buyer_address: &str, token_id: U256) -> Result<(), String> {
         if !self.listed_tokens.contains(&token_id) {
             return Err(format!("Token {} with id {} is not for sale", self.erc721_token, token_id));
         }
@@ -42195,7 +42775,7 @@ impl Storage {
     }
 }
 
-fn handle_erc20_deposit(depositor_address: String, amount_deposited: u128, token_address: String, storage: &mut Storage) -> Result<(), String> {
+fn handle_erc20_deposit(depositor_address: String, amount_deposited: U256, token_address: String, storage: &mut Storage) -> Result<(), String> {
     if token_address.to_lowercase() != storage.erc20_token {
         return Err("Unsupported token deposited".into());
     }
@@ -42204,7 +42784,7 @@ fn handle_erc20_deposit(depositor_address: String, amount_deposited: u128, token
     Ok(())
 }
 
-async fn handle_erc721_deposit(depositor_address: String, token_id: u128, token_address: String, storage: &mut Storage) -> Result<(), String> {
+async fn handle_erc721_deposit(depositor_address: String, token_id: U256, token_address: String, storage: &mut Storage) -> Result<(), String> {
     if token_address.to_lowercase() != storage.erc721_token {
         return Err("Unsupported token deposited".into());
     }
@@ -42222,12 +42802,12 @@ fn extract_field<'a>(user_input: &'a JsonValue, field: &str) -> Result<&'a str, 
 }
 
 // Parses a decimal string, or a 0x-prefixed hex string (as BigInt() does in JavaScript)
-fn parse_token_id(value: &str) -> Result<u128, String> {
+fn parse_token_id(value: &str) -> Result<U256, String> {
     let parsed = match value.strip_prefix("0x") {
-        Some(hex_digits) => u128::from_str_radix(hex_digits, 16),
-        None => value.parse::<u128>(),
+        Some(hex_digits) => U256::from_str_radix(hex_digits, 16).ok(),
+        None => U256::from_dec_str(value).ok(),
     };
-    parsed.map_err(|_| format!("Cannot convert {} to an integer", value))
+    parsed.ok_or_else(|| format!("Cannot convert {} to an integer", value))
 }
 
 async fn handle_purchase_token(sender: &str, user_input: JsonValue, storage: &mut Storage) -> Result<(), String> {
@@ -42240,10 +42820,10 @@ async fn handle_purchase_token(sender: &str, user_input: JsonValue, storage: &mu
     let args = vec![
         Token::Address(storage.app_address.parse().map_err(|_| "Invalid application address")?),
         Token::Address(sender.parse().map_err(|_| "Invalid buyer address")?),
-        Token::Uint(token_id.into()),
+        Token::Uint(token_id),
     ];
     let function_sig = "transferFrom(address,address,uint256)";
-    let value: u128 = 0;
+    let value: u8 = 0;
     let selector = &id(function_sig)[..4];
     let encoded_args = encode(&args);
 
@@ -42349,7 +42929,7 @@ pub async fn handle_inspect(
         Some("get_token_owner") => {
             // the token ID can be a JSON number or a string
             let token_id = match payload_json["token_id"].as_u64() {
-                Some(number) => u128::from(number),
+                Some(number) => U256::from(number),
                 None => match parse_token_id(payload_json["token_id"].as_str().unwrap_or("")) {
                     Ok(token_id) => token_id,
                     Err(error) => {
@@ -42373,7 +42953,7 @@ pub async fn handle_inspect(
     Ok("accept")
 }
 
-pub fn token_deposit_parse(payload: &str) -> Result<(String, String, u128), String> {
+pub fn token_deposit_parse(payload: &str) -> Result<(String, String, U256), String> {
     // ERC-20 and ERC-721 deposits start with the same packed fields:
     // token (20 bytes), sender (20 bytes), amount or token ID (32 bytes)
     let hexstr = payload.strip_prefix("0x").unwrap_or(payload);
@@ -42383,14 +42963,9 @@ pub fn token_deposit_parse(payload: &str) -> Result<(String, String, u128), Stri
     }
     let token = &bytes[0..20];
     let receiver = &bytes[20..40];
-    let amount_be = &bytes[40..72];
-
-    if amount_be[..16].iter().any(|&b| b != 0) {
-        return Err("amount too large for u128".into());
-    }
-    let mut lo = [0u8; 16];
-    lo.copy_from_slice(&amount_be[16..]);
-    let amount = u128::from_be_bytes(lo);
+    // a uint256: every value the portal accepts fits, so no deposit is
+    // rejected after the portal has already moved the asset
+    let amount = U256::from_big_endian(&bytes[40..72]);
 
     Ok((
         format!("0x{}", hex::encode(token)),
@@ -42408,7 +42983,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let erc20_portal_address = String::from("0x3332DE61a8BB9aC84893b2f552Fe81C9a6dC5419");
     let erc20_token = String::from("0x86EA17052C8e335Ad830B54EF566274EAB46B852");
     let erc721_token = String::from("0x0761b8e3aB06F458632974393C48765E6Ddc61bB");
-    let list_price: u128 = 100_000_000_000_000_000_000;
+    // 100 tokens with 18 decimals
+    let list_price = U256::exp10(20);
     let mut storage = Storage::new(erc721_portal_address, erc20_portal_address, erc721_token, erc20_token, list_price);
 
     let mut status = "accept";
@@ -43362,6 +43938,7 @@ await rollup.run({
 
 ```rust
 use json::{object, JsonValue};
+use primitive_types::U256;
 use std::env;
 use hex::FromHex;
 use std::error::Error;
@@ -43369,7 +43946,7 @@ use std::io;
 
 pub async fn parse_deposit_payload(
     payload: &str
-) -> Result<(String, String, u32), Box<dyn Error>> {
+) -> Result<(String, String, U256), Box<dyn Error>> {
 
     let clean = payload.trim().trim_start_matches("0x");
 
@@ -43394,8 +43971,8 @@ pub async fn parse_deposit_payload(
     let token_address = format!("0x{}", hex::encode(token_addr_bytes));
     let depositor_address = format!("0x{}", hex::encode(depositor_addr_bytes));
 
-    let last4: [u8; 4] = token_id_32[28..32].try_into().unwrap();
-    let token_id = u32::from_be_bytes(last4);
+    // the token ID is a uint256: decode all 32 bytes
+    let token_id = U256::from_big_endian(token_id_32);
 
     Ok((token_address, depositor_address, token_id))
 }
@@ -43524,7 +44101,8 @@ def parse_deposit_payload(payload: str):
     token_address = "0x" + token_addr_bytes.hex()
     depositor_address = "0x" + depositor_addr_bytes.hex()
 
-    token_id = int.from_bytes(token_id_32[28:32], byteorder="big")
+    # the token ID is a uint256: decode all 32 bytes
+    token_id = int.from_bytes(token_id_32, byteorder="big")
 
     return [token_address, depositor_address, token_id]
 
@@ -43594,6 +44172,7 @@ while True:
 <pre><code>
 
 ```bash
+cargo add primitive-types@=0.14.0
 cargo add hex@=0.4.3
 ```
 
@@ -47310,12 +47889,13 @@ The main disadvantage is that state updates take time to finalize and are not en
 ---
 id: quickstart
 title: Quickstart
-resources:
-  - url: https://github.com/jplgarcia/cartesi-angular-frontend
-    title: Angular template
 ---
 
 Welcome to Quickstart. The goal of this guide is to build a decentralized application quickly with the Cartesi CLI.
+
+:::caution Cartesi Rollups 2.0 is a pre-release
+This guide uses Cartesi Rollups 2.0, which is an alpha pre-release and not yet ready for production use. For the current stable release, see the [Cartesi Rollups 1.5 documentation](/cartesi-rollups/1.5/).
+:::
 
 ## Set up your environment
 
@@ -47335,13 +47915,15 @@ If you use Windows, you must have [WSL2 installed and configured](https://learn.
     docker run --privileged --rm tonistiigi/binfmt --install all
    ```
 
-1. [Download and install the latest version of Node.js](https://nodejs.org/en/download).
+1. [Download and install Node.js](https://nodejs.org/en/download) 24 or later, the version the Cartesi CLI requires.
 
-2. Cartesi CLI is an easy-to-use tool to build and deploy your dApps. To install it, run:
+2. Cartesi CLI is an easy-to-use tool to build and deploy your dApps. To install the 2.0 pre-release, run:
 
    ```shell
-    npm i -g @cartesi/cli
+    npm i -g @cartesi/cli@2.0.0-alpha.42
    ```
+
+   Install this exact version: `npm i -g @cartesi/cli` without a version installs the 1.5 CLI.
 
 
 ## Create an application
@@ -47392,55 +47974,39 @@ Additionally, you can build a custom web interface to input data into your appli
 
 ### Using Cartesi CLI
 
-Here is how you can send input to your dApp:
+With the environment running, send a string input to your application from another terminal in the application directory:
 
 ```shell
-cartesi send
+cartesi send "hello"
 ```
 
-This guides you through sending inputs with the CLI interactively.
-
-```shell
-? Select the send sub-command (Use arrow keys)
-❯ Send DApp address input to the application.
-  Send ERC-20 deposit to the application.
-  Send ERC-721 deposit to the application.
-  Send ether deposit to the application.
-  Send generic input to the application.
-```
+`cartesi send` uses devnet account 8 as the sender. Run `cartesi send` without an input to choose the encoding and type the input interactively, and use `cartesi deposit` to send Ether or test tokens. See [Send inputs and assets](/cartesi-rollups/2.0/development/send-inputs-and-assets/) for all the options.
 
 ### Using Cast
 
 Here is how you can send input to your dApp with Cast:
 
 ```shell
-cast send <InputBoxAddress> "addInput(address,bytes)" <DAppAddress> <EncodedPayload> --mnemonic <MNEMONIC>
+cast send 0xEbE9f4Dfc04ae10bBeE663859c3dc5A23f94eA3C "addInput(address,bytes)" <application address> <encoded payload> \
+  --rpc-url http://127.0.0.1:6751/anvil \
+  --private-key 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
 ```
 
-This command sends an input payload to your application through the `InputBox` contract.
+`0xEbE9f4Dfc04ae10bBeE663859c3dc5A23f94eA3C` is the `InputBox` contract, and the private key is the one of devnet account 8. Replace `<application address>` with the address that `cartesi run` prints, and `<encoded payload>` with your input as a `0x`-prefixed hex string. You can list the contract addresses of the devnet with `cartesi address-book`.
 
-Replace placeholders like `<InputBoxAddress>`, `<DAppAddress>`, `<EncodedPayload>`, and `<MNEMONIC>` with the actual addresses, payload, and mnemonic for your specific use case.
-
-
-You can obtain the relevant addresses by running `cartesi address-book`.
+:::caution
+Do not send transactions from devnet account 0 (`0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`): the local node signs its claims with it.
+:::
 
 ### Using a custom web interface
 
 You can create a custom frontend that interacts with your application.
 
-Follow [the React.js tutorial to build a frontend for your application](/cartesi-rollups/1.5/tutorials/react-frontend-application/).
+Follow [the React.js tutorial to build a frontend for your application](/cartesi-rollups/2.0/tutorials/react-frontend-application/).
 
 ## Deploy the application
 
-There are two methods to deploy an application:
-
-1. [Self-hosted deployment](/cartesi-rollups/1.5/deployment/self-hosted/): Deploy the application node using your infrastructure.
-
-2. Third-party service provider: Outsource running the application node to a service provider.
-
-:::caution important
-Deployment with a third-party service provider is under development and will be available in a future release.
-:::
+To deploy your application, run your own Cartesi Rollups Node: follow the [self-hosted deployment guide](/cartesi-rollups/2.0/deployment/self-hosted/).
 
 ---
 

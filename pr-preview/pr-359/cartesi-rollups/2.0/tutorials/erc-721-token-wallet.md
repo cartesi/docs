@@ -14,12 +14,12 @@ First, set up your Cartesi project as described in the [Ether wallet tutorial](.
 ```bash
 cartesi create erc-721-token-wallet --template typescript
 cd erc-721-token-wallet
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the configuration shown in the [Ether wallet tutorial](./ether-wallet.md#setting-up-the-project), which sets `external: ["@cartesi/rollup"]`.
 
-ERC-721 deposit payloads use packed fields (`token`, `sender`, `tokenId`) with an optional standard-ABI tail; see [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
+ERC-721 deposit payloads start with 72 packed bytes (`token`, `sender`, `tokenId`), followed by the standard ABI encoding of the `baseLayerData` and `execLayerData` byte arrays. That tail is always there: a deposit without extra data still carries 128 more bytes (two offsets and two zero lengths), so do not expect the payload to be exactly 72 bytes; see [asset handling](../development/asset-handling.md#abi-encoding-for-deposits). Withdrawals emit vouchers whose `safeTransferFrom` sender is your on-chain application address (`request.appContract` on each advance request)—see [withdrawing tokens](../development/asset-handling.md#withdrawing-tokens).
 
 ## Building the ERC721 wallet
 
@@ -30,22 +30,22 @@ import type { Address } from "viem";
 
 export class Balance {
   private account: string;
-  private erc721Tokens: Map<Address, Set<number>>;
+  private erc721Tokens: Map<Address, Set<bigint>>;
 
-  constructor(account: string, erc721Tokens: Map<Address, Set<number>>) {
+  constructor(account: string, erc721Tokens: Map<Address, Set<bigint>>) {
     this.account = account;
     this.erc721Tokens = erc721Tokens;
   }
 
-  listErc721(): Map<Address, Set<number>> {
+  listErc721(): Map<Address, Set<bigint>> {
     return this.erc721Tokens;
   }
 
-  getErc721Tokens(erc721: Address): Set<number> | undefined {
+  getErc721Tokens(erc721: Address): Set<bigint> | undefined {
     return this.erc721Tokens.get(erc721);
   }
 
-  addErc721Token(erc721: Address, tokenId: number): void {
+  addErc721Token(erc721: Address, tokenId: bigint): void {
     if (!this.erc721Tokens.has(erc721)) {
       this.erc721Tokens.set(erc721, new Set());
     }
@@ -59,7 +59,7 @@ export class Balance {
     }
   }
 
-  removeErc721Token(erc721: Address, tokenId: number): void {
+  removeErc721Token(erc721: Address, tokenId: bigint): void {
     if (!this.erc721Tokens.has(erc721)) {
       throw new Error(
         `Failed to remove token ${erc721}, id:${tokenId} from ${this.account}: Collection not found`,
@@ -75,7 +75,7 @@ export class Balance {
 }
 ```
 
-The `Balance` class represents an account's balance. It contains a map of ERC721 tokens and their corresponding token IDs.
+The `Balance` class represents an account's balance. It contains a map of ERC721 tokens and their corresponding token IDs. Token IDs are `uint256` values, so the wallet keeps them as `bigint` from the deposit payload to the voucher: a JavaScript `number` is exact only up to 2^53, and would turn token ID `9007199254740993` into `9007199254740992`.
 
 Now, create a file named `wallet.ts` in the `src/wallet` directory and add the following code:
 
@@ -111,10 +111,10 @@ export class Wallet {
   getErc721Balance(
     address: Address,
     erc721: Address,
-  ): { address: string; erc721: string; tokenIds: number[] } {
+  ): { address: string; erc721: string; tokenIds: string[] } {
     const balance = this.getOrCreateBalance(address);
-    const tokens = balance.getErc721Tokens(erc721) || new Set<number>();
-    const tokenIdsArray = Array.from(tokens);
+    const tokens = balance.getErc721Tokens(erc721) || new Set<bigint>();
+    const tokenIdsArray = Array.from(tokens, (id) => id.toString());
 
     const result = {
       address: address,
@@ -136,17 +136,17 @@ export class Wallet {
     return this.depositErc721(account, erc721, tokenId);
   }
 
-  private parseErc721Deposit(payload: Hex): [Address, Address, number] {
+  private parseErc721Deposit(payload: Hex): [Address, Address, bigint] {
     const erc721 = getAddress(sliceHex(payload, 0, 20));
     const account = getAddress(sliceHex(payload, 20, 40));
-    const tokenId = Number(BigInt(sliceHex(payload, 40, 72)));
+    const tokenId = BigInt(sliceHex(payload, 40, 72));
     return [erc721, account, tokenId];
   }
 
   private depositErc721(
     account: Address,
     erc721: Address,
-    tokenId: number,
+    tokenId: bigint,
   ): string {
     const balance = this.getOrCreateBalance(account);
     balance.addErc721Token(erc721, tokenId);
@@ -165,14 +165,14 @@ export class Wallet {
     application: Address,
     account: Address,
     erc721: Address,
-    tokenId: number,
+    tokenId: bigint,
   ): Voucher {
     const balance = this.getOrCreateBalance(account);
     balance.removeErc721Token(erc721, tokenId);
     const call = encodeFunctionData({
       abi: erc721Abi,
       functionName: "safeTransferFrom",
-      args: [application, account, BigInt(tokenId)],
+      args: [application, account, tokenId],
     });
     console.log("Voucher creation success", {
       destination: erc721,
@@ -190,7 +190,7 @@ export class Wallet {
     from: Address,
     to: Address,
     erc721: Address,
-    tokenId: number,
+    tokenId: bigint,
   ): string {
     const balanceFrom = this.getOrCreateBalance(from);
     const balanceTo = this.getOrCreateBalance(to);
@@ -225,6 +225,8 @@ The [`Erc721Portal`](../api-reference/contracts/portals/Erc721Portal.md) contrac
 
 :::note Erc721Portal address
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `Erc721Portal` address for your network into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the NFT to the application contract, where the wallet never credits it.
 :::
 
 ```typescript
@@ -272,7 +274,7 @@ const handleAdvance = (request: AdvanceRequest): boolean => {
         owner,
         getAddress(to),
         getAddress(erc721),
-        Number(tokenId),
+        BigInt(tokenId),
       );
       rollup.emitNotice(stringToHex(transfer));
     } else if (operation === "withdraw") {
@@ -282,7 +284,7 @@ const handleAdvance = (request: AdvanceRequest): boolean => {
         request.appContract,
         owner,
         getAddress(erc721),
-        Number(tokenId),
+        BigInt(tokenId),
       );
       rollup.emitVoucher(voucher);
     } else {
@@ -451,5 +453,5 @@ The local explorer is then available at `http://localhost:6751/explorer` (same p
 You can execute your vouchers via the explorer to complete the withdrawal. A voucher becomes executable only after [its epoch](../api-reference/backend/vouchers.md#epoch-configuration) closes and the epoch's claim is accepted on-chain; until then, execution reverts.
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/erc-721-token-wallet)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/erc-721-token-wallet)!
 :::

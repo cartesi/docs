@@ -40,9 +40,9 @@ The `cartesi_listApplications` method returns a paginated list of applications r
     "data": [
       {
         "name": "calculator",
-        "iapplication_address": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
-        "iconsensus_address": "0x16b4EAC5F8bea9B614674C6f5E007ac0BEEfAAE4",
-        "iinputbox_address": "0xEbE9f4Dfc04ae10bBeE663859c3dc5A23f94eA3C",
+        "iapplication_address": "0x71c7656ec7ab88b098defb751b7401b5f6d8976f",
+        "iconsensus_address": "0x16b4eac5f8bea9b614674c6f5e007ac0beefaae4",
+        "iinputbox_address": "0xebe9f4dfc04ae10bbee663859c3dc5a23f94ea3c",
         "template_hash": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
         "epoch_length": "0x100",
         "claim_staging_period": "0x40",

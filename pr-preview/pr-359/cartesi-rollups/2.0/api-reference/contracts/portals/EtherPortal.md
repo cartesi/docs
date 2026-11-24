@@ -11,6 +11,8 @@ resources:
 The **EtherPortal** allows anyone to perform transfers of
 Ether to an application contract while informing the off-chain machine.
 
+See the [portals overview](./overview.md) for the validation flow and errors shared by all portals.
+
 ## `depositEther()`
 
 ```solidity

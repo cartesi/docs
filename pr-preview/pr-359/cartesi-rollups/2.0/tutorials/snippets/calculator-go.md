@@ -36,7 +36,9 @@ func HandleAdvance(data *rollups.AdvanceResponse) error {
 		return err
 	}
 
-	result, err := evaluable.Evaluate(nil)
+	// An empty parameter map (not nil) makes an unknown identifier such as `abc`
+	// an evaluation error instead of a panic
+	result, err := evaluable.Evaluate(map[string]interface{}{})
 	if err != nil {
 		report := rollups.ReportRequest{Payload: rollups.Str2Hex(fmt.Sprintf("evaluation error: %v", err))}
 		_, _ = rollups.SendReport(&report)

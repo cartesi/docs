@@ -12,6 +12,10 @@ resources:
 unlisted: true
 ---
 
+:::danger Not available with the current release
+This page is kept for reference and is not part of the 2.0 documentation navigation. The account abstraction services (`--services bundler,paymaster`) do not start on the Cartesi CLI 2.0.0-alpha.42 devnet, and the devnet has no EntryPoint or paymaster contracts, so the steps below do not work with the current release.
+:::
+
 This tutorial will guide you through utilizing the account abstraction (AA) feature of the CLI to interact with your application while testing locally.
 
 ## Introduction
@@ -53,7 +57,7 @@ This command would create a new React application with a simple UI and wallet co
 Next, we install other dependencies we would be using by running this code in the terminal:
 
 ```shell
-    npm i permissionless@0.2.47 viem@2.28.0 @zerodev/sdk@5.4.36 @zerodev/ecdsa-validator@5.4.8
+    npm i permissionless@0.2.47 viem@2.57.20 @zerodev/sdk@5.4.36 @zerodev/ecdsa-validator@5.4.8
 ```
 
 This command installs four different dependencies this project will be utilizing. Permissionless, and the two zerodev dependencies can be replaced with the packages for any other AA SDK you decide to use. For this tutorial we’ll be using zerodev, and as such, we’ve installed the zerodev sdk and the ecdsa-validator dependencies. 

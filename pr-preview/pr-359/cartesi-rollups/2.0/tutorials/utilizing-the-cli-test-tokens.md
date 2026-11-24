@@ -865,6 +865,7 @@ await rollup.run({
 
 ```rust
 use json::{object, JsonValue};
+use primitive_types::U256;
 use std::env;
 use hex::FromHex;
 use std::error::Error;
@@ -872,7 +873,7 @@ use std::io;
 
 pub async fn parse_deposit_payload(
     payload: &str
-) -> Result<(String, String, u32), Box<dyn Error>> {
+) -> Result<(String, String, U256), Box<dyn Error>> {
 
     let clean = payload.trim().trim_start_matches("0x");
 
@@ -897,8 +898,8 @@ pub async fn parse_deposit_payload(
     let token_address = format!("0x{}", hex::encode(token_addr_bytes));
     let depositor_address = format!("0x{}", hex::encode(depositor_addr_bytes));
 
-    let last4: [u8; 4] = token_id_32[28..32].try_into().unwrap();
-    let token_id = u32::from_be_bytes(last4);
+    // the token ID is a uint256: decode all 32 bytes
+    let token_id = U256::from_big_endian(token_id_32);
 
     Ok((token_address, depositor_address, token_id))
 }
@@ -1027,7 +1028,8 @@ def parse_deposit_payload(payload: str):
     token_address = "0x" + token_addr_bytes.hex()
     depositor_address = "0x" + depositor_addr_bytes.hex()
 
-    token_id = int.from_bytes(token_id_32[28:32], byteorder="big")
+    # the token ID is a uint256: decode all 32 bytes
+    token_id = int.from_bytes(token_id_32, byteorder="big")
 
     return [token_address, depositor_address, token_id]
 
@@ -1097,6 +1099,7 @@ while True:
 <pre><code>
 
 ```bash
+cargo add primitive-types@=0.14.0
 cargo add hex@=0.4.3
 ```
 

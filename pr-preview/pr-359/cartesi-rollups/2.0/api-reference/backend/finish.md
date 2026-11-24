@@ -26,14 +26,14 @@ If an advance-state request is rejected:
 - Reports are not discarded
 - The state is reverted to its previous condition
 
-During a finish call, the next rollup request might not be immediately available. In this case:
-- The Rollup HTTP Server returns status code 202
-- When receiving status 202, the dApp backend should retry the finish call with the same arguments
+The finish call blocks until the next rollup request is available, then returns it with status code `200`; there is no `202` status to handle and no need to retry. The Rollup HTTP Server answers `400` only when the call itself fails, for example when `status` is neither `accept` nor `reject`.
+
+The first call, made before any request was received, must use `status: "accept"`. If it rejects, the node cannot create the application's machine: it marks the application as `FAILED` with the reason `failed to create machine instance: failed to create machine: last request yielded as rejected`, and the application processes no inputs and answers no inspect requests.
 
 Let's see how a Cartesi dApp's backend processes requests using the finish endpoint:
 
 :::note JavaScript and TypeScript
-In JavaScript and TypeScript, `rollup.finish({ accept })` from [`@cartesi/rollup`](https://www.npmjs.com/package/@cartesi/rollup/v/1.0.0-alpha.3) accepts or rejects the previous request and returns the next one, with `type` set to `"advance"` or `"inspect"`. It talks directly to the Cartesi Machine and blocks until a request is available, so there is no `202` status to retry. The templates call `rollup.run()`, which runs this loop for you and accepts each request unless its handler returns `false`.
+In JavaScript and TypeScript, `rollup.finish({ accept })` from [`@cartesi/rollup`](https://www.npmjs.com/package/@cartesi/rollup/v/1.0.0-alpha.3) accepts or rejects the previous request and returns the next one, with `type` set to `"advance"` or `"inspect"`. It talks directly to the Cartesi Machine and blocks until a request is available. The templates call `rollup.run()`, which runs this loop for you and accepts each request unless its handler returns `false` or throws. `rollup.run()` also rejects a request when no handler is registered for its type: an application that passes only an `advance` handler answers every inspect request with status `Rejected`.
 :::
 
 import Tabs from '@theme/Tabs';
@@ -325,6 +325,5 @@ int main(int argc, char **argv)
   - Any vouchers and notices generated during processing are discarded
   - Reports are not discarded
   - The state is reverted to its previous condition
-- During a finish call, the next rollup request might not be immediately available:
-  - The Rollup HTTP Server returns status code 202
-  - When receiving status 202, the dApp backend should retry the finish call with the same arguments
+- The first `/finish` call, made before any request was received, must use `accept`; a first `reject` makes the node fail to create the application's machine and mark the application as `FAILED`
+- A finish call blocks until the next rollup request is available and returns it with status code `200`; there is no `202` status to retry

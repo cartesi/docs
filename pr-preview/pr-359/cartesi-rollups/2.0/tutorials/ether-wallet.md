@@ -27,7 +27,7 @@ corepack enable pnpm
 Now, install [`viem`](https://viem.sh/) as a development dependency:
 
 ```bash
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 Then replace the contents of `rolldown.config.ts` with the following, so that rolldown bundles viem into your application and only leaves out the `@cartesi/rollup` native addon:
@@ -194,6 +194,8 @@ The [`EtherPortal`](../api-reference/contracts/portals/EtherPortal.md) contract 
 
 :::note EtherPortal address
 Run [`cartesi address-book`](../development/send-inputs-and-assets.md) and copy the `EtherPortal` address for your network into `index.ts`. For a given rollups-contracts release, each portal has the same address on every supported network and on the devnet, but the address changes between releases: take it from `cartesi address-book` rather than from an older sample.
+
+Do not build with the `0xYOUR_..._ADDRESS` placeholder left in: every input is then rejected, deposits included, but the portal has already moved the Ether to the application contract, where the wallet never credits it.
 :::
 
 ```typescript
@@ -313,12 +315,12 @@ cartesi deposit ether
 Non-interactive alternative (with `cartesi run` up). Run from your **project root** directory so the CLI can resolve the application address:
 
 ```bash
-cartesi deposit ether 1 \
+cartesi deposit ether 2 \
   --project-name ether-wallet \
   --rpc-url http://127.0.0.1:6751/anvil
 ```
 
-Change the amount (`1` = 1 ETH) as needed. Use your project name in `--project-name` if it differs from `ether-wallet`.
+This deposits 2 ETH, enough for the 1 ETH transfer and the 1 ETH withdrawal below. Change the amount (`2` = 2 ETH) as needed. Use your project name in `--project-name` if it differs from `ether-wallet`.
 
 ### Balance checks (used in Inspect requests)
 
@@ -330,7 +332,7 @@ curl -X POST http://127.0.0.1:6751/inspect/ether-wallet \
   -d '0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f'
 ```
 
-The node passes the request body to your application unchanged as the inspect payload, so the body is the address to query as plain text (here `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`). Replace the inspect path if your project name is not `ether-wallet` (see the URL printed by `cartesi run`).
+Wait a few seconds after a deposit before you query: until the node has processed the deposit input, the balance is still `0`. The node passes the request body to your application unchanged as the inspect payload, so the body is the address to query as plain text (here `0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f`). Replace the inspect path if your project name is not `ether-wallet` (see the URL printed by `cartesi run`).
 
 ### Transfer and Withdrawals
 
@@ -384,5 +386,5 @@ The local explorer is then available at `http://localhost:6751/explorer` (same p
 You can execute your vouchers via the explorer to complete the withdrawal. A voucher becomes executable only after [its epoch](../api-reference/backend/vouchers.md#epoch-configuration) closes and the epoch's claim is accepted on-chain; until then, execution reverts.
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/ether-wallet)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/ether-wallet)!
 :::

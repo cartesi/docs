@@ -4,7 +4,7 @@
 id: calculator
 title: Build a Calculator Application
 resources:
-  - url: https://github.com/Mugen-Builders/calculator/tree/2f7e0ec2906d82de4b900c6f5f1820538499e7bd
+  - url: https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/calculator
     title: Source code for the Calculator App
 ---
 
@@ -368,5 +368,5 @@ You can also [query a single notice or voucher by its output index](../developme
 Congratulations, you have successfully built a dApp on Cartesi Rollups!
 
 :::info Repo Link
-   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/af7e52df98999a28223283814bfde9a4f6f1add3/calculator)!
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/calculator)!
 :::

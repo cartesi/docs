@@ -18,7 +18,7 @@ Additionally, it provides a function to calculate the address of a potential new
 
 This contract ensures efficient and secure deployment of `Application` contracts within the Cartesi Rollups framework.
 
-Every application deployed by a given factory uses the same refund output builder, set when the factory is deployed. See also the [`SelfHostedApplicationFactory`](#selfhostedapplicationfactory) below, which deploys an application together with its `Authority`.
+Every application deployed by a given factory uses the same refund output builder, set when the factory is deployed. See also the [`SelfHostedApplicationFactory`](./self-hosted-application-factory.md), which deploys an application together with its `Authority`.
 
 ## Functions
 
@@ -190,109 +190,4 @@ Raised at deployment when the provided [`WithdrawalConfig`](./withdrawal/withdra
 
 ## `SelfHostedApplicationFactory`
 
-The **SelfHostedApplicationFactory** deploys a new `Authority` and a new `Application` already linked to it, deterministically, in a single transaction. It holds the addresses of an `AuthorityFactory` and an `ApplicationFactory`, set in its constructor. It is the factory that `cartesi-rollups-cli deploy application` uses when no `--consensus` is given (and the application is not a PRT application).
-
-The application is deployed with the self-hosted factory as its initial owner, and the factory renounces ownership in the same transaction. Self-hosted applications are therefore **ownerless** from the start and can never migrate to another outputs Merkle root validator.
-
-Since it deploys through the configured factories, a successful `deployContracts` call also emits `AuthorityCreated` (from the `AuthorityFactory`) and `ApplicationCreated` (from the `ApplicationFactory`, with the self-hosted factory address as `appOwner`).
-
-### `constructor()`
-
-```solidity
-constructor(IAuthorityFactory authorityFactory, IApplicationFactory applicationFactory)
-```
-
-**Parameters**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `authorityFactory` | `IAuthorityFactory` | The authority factory |
-| `applicationFactory` | `IApplicationFactory` | The application factory |
-
-### `deployContracts()`
-
-```solidity
-function deployContracts(
-    address authorityOwner,
-    uint256 epochLength,
-    uint256 claimStagingPeriod,
-    bytes32 templateHash,
-    IInputBox inputBox,
-    WithdrawalConfig calldata withdrawalConfig,
-    bytes32 salt
-) external returns (IApplication application, IAuthority authority)
-```
-
-Deploy new application and authority contracts deterministically.
-
-*Reverts if the authority owner address is zero. Reverts with `ZeroEpochLength` if the epoch length is zero, and with `InvalidWithdrawalConfig` if the withdrawal configuration is invalid.*
-
-**Parameters**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `authorityOwner` | `address` | The initial authority owner (the account that submits claims) |
-| `epochLength` | `uint256` | The epoch length |
-| `claimStagingPeriod` | `uint256` | The claim staging period, in number of blocks (see the [claim lifecycle](./consensus/overview.md#claim-lifecycle)) |
-| `templateHash` | `bytes32` | The initial machine state hash |
-| `inputBox` | `IInputBox` | The input box contract |
-| `withdrawalConfig` | `WithdrawalConfig` | The withdrawal configuration (see [WithdrawalConfig](./withdrawal/withdrawal-config.md)) |
-| `salt` | `bytes32` | The salt used to deterministically generate the addresses |
-
-**Return Values**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `application` | `IApplication` | The application contract |
-| `authority` | `IAuthority` | The authority contract |
-
-### `calculateAddresses()`
-
-```solidity
-function calculateAddresses(
-    address authorityOwner,
-    uint256 epochLength,
-    uint256 claimStagingPeriod,
-    bytes32 templateHash,
-    IInputBox inputBox,
-    WithdrawalConfig calldata withdrawalConfig,
-    bytes32 salt
-) external view returns (address application, address authority)
-```
-
-Calculate the addresses of the application and authority contracts to be deployed deterministically.
-
-**Parameters**
-
-Same as [`deployContracts()`](#deploycontracts).
-
-**Return Values**
-
-| Name | Type | Description |
-|------|------|-------------|
-| `application` | `address` | The application address |
-| `authority` | `address` | The authority address |
-
-### `getAuthorityFactory()`
-
-```solidity
-function getAuthorityFactory() external view returns (IAuthorityFactory)
-```
-
-Get the factory used to deploy `IAuthority` contracts.
-
-### `getApplicationFactory()`
-
-```solidity
-function getApplicationFactory() external view returns (IApplicationFactory)
-```
-
-Get the factory used to deploy `IApplication` contracts.
-
-### `version()`
-
-```solidity
-function version() external pure returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata)
-```
-
-Get the version of the contracts project, for example `(3, 0, 0, "alpha.10", "")`.
+To deploy an `Application` together with a new `Authority` in one transaction, use the `SelfHostedApplicationFactory`, which deploys through an `ApplicationFactory` and an `AuthorityFactory` and leaves the application ownerless. See the [SelfHostedApplicationFactory](./self-hosted-application-factory.md) reference.

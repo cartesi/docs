@@ -41,18 +41,18 @@ Related: [libcmt bindings](https://github.com/Mugen-Builders/libcmt-bindings/tre
 
 ## Python-Cartesi
 
-Python framework with local testing helpers and control over inputs and outputs. Install it with one of the following, depending on the extras you need (`machine` and `machine-asset`). `--find-links` supplies pre-built RISC-V wheels.
+Python framework with local testing helpers and control over inputs and outputs. Install it with one of the following, depending on the extras you need (`machine` and `machine-asset`). `--find-links` supplies pre-built RISC-V wheels. The distribution is named `python-cartesi` (pip rejects a requirement named `cartesi`), and the package is imported as `cartesi`. Installing from git needs `git` in the image.
 
 ```bash
-pip3 install "cartesi @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
+pip3 install "python-cartesi @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
 ```
 
 ```bash
-pip3 install "cartesi[machine] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
+pip3 install "python-cartesi[machine] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
 ```
 
 ```bash
-pip3 install "cartesi[machine-asset] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
+pip3 install "python-cartesi[machine-asset] @ git+https://github.com/prototyp3-dev/python-cartesi@v0.2.1" --find-links https://prototyp3-dev.github.io/pip-wheels-riscv/wheels/
 ```
 
 - [GitHub](https://github.com/prototyp3-dev/python-cartesi/tree/v0.2.1)

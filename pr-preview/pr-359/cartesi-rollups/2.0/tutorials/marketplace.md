@@ -42,7 +42,7 @@ For simplicity, our marketplace will support only:
   - Is the NFT still listed?
   - Does the user have enough deposited tokens?
 
-- If the transaction is valid, the marketplace transfers the payment token to the seller then creates a voucher that sends the purchased NFT to the buyer.
+- If the transaction is valid, the marketplace moves the price from the buyer's balance to the seller's balance inside the application (an internal credit: no ERC-20 voucher is emitted, so the seller's tokens stay in the application) then creates a voucher that sends the purchased NFT to the buyer.
 
 - If a check fails, the application emits a report with the reason and rejects the input.
 
@@ -144,7 +144,7 @@ Since this project would be covering hex payload encoding and decoding, as well 
 <pre><code>
 
 ```shell
-pnpm add -D viem@2.57.19
+pnpm add -D viem@2.57.20
 ```
 
 ```javascript
