@@ -246,10 +246,12 @@ For the above command, you replace `<encoding>` with your input format choice (`
 The `abi` and `abi-packed` encodings also need `--abi-params`, the list of parameter types and names, and take the values as one comma-separated argument; without `--abi-params` the command stops with `Undefined input-abi-params`. For example:
 
 ```shell
-cartesi send --encoding abi --abi-params "uint256 a, bool b" "42,true"
+cartesi send --encoding abi --abi-params "uint256 a, address b" "42,0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
 
-cartesi send --encoding abi-packed --abi-params "uint256 a, bool b" "42,true"
+cartesi send --encoding abi-packed --abi-params "uint256 a, address b" "42,0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
 ```
+
+The first command sends the standard ABI encoding, 64 bytes with each value padded to 32 bytes; the second sends the packed encoding, 52 bytes (32 for the `uint256` and 20 for the address).
 
 :::note Sending Input from the Cartesi CLI?
 Ensure you're calling the send command from the root directory of your project else, you would need to provide the project RPC_URL and application address to interact with the application from any random terminal.
