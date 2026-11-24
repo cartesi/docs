@@ -618,3 +618,7 @@ cartesi run --services explorer
 ```
 
 The local explorer is at `http://localhost:6751/explorer` (see [running an application](../development/running-an-application.md)).
+
+:::info Repo Link
+   You can access the complete project implementation [here](https://github.com/Mugen-Builders/docs_examples/tree/8340272267dd7f10b8db5f06a995546ed04e9d0d/erc-1155-token-wallet)!
+:::
