@@ -82,7 +82,7 @@ The first line reports whether the project is running. Each deployed application
 | `Status` | The node's application state, such as `OK`, `FAILED`, `DIVERGED`, or `CORRUPTED` |
 | `Enabled` | Whether the node is actively processing the application |
 
-For an application whose status is not `OK`, the command also prints the reason. Use `cartesi status --json` when another tool needs to consume the result. It returns the environment `status` and a `deployments` array containing the same application data.
+For an application whose status is not `OK`, the command also prints the reason.
 
 ### Overview of Node Services
 
