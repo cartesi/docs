@@ -155,7 +155,7 @@ const config = {
       hotjar: {
         applicationId: "3103959",
       },
-      image: "img/socialLogo2023.png",
+      image: "img/social-card-2026.jpg",
       navbar: {
         logo: {
           alt: "Cartesi Logo",
