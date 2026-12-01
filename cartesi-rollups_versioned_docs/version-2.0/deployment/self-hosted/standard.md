@@ -274,7 +274,7 @@ This step is **required after either direct factory route**. An on-chain deploym
 
 ## Deployed contracts
 
-This node release uses **rollups-contracts v3.0.0-alpha.10**. The addresses are identical on Ethereum, Optimism, Arbitrum and Base, mainnet and testnets; only `BLOCKCHAIN_ID` and the HTTP RPC URL change per chain.
+This node release uses **rollups-contracts v3.0.0-alpha.10**. The addresses are the same on every chain; only `BLOCKCHAIN_ID` and the HTTP RPC URL change per chain. As of November 30, 2026, the contracts are deployed only on Sepolia, Optimism Sepolia, Arbitrum Sepolia and Base Sepolia, not on any mainnet.
 
 | Contract | Address |
 | :-- | :-- |

@@ -85,7 +85,7 @@ Check the installed version with `cartesi --version`.
 :::note SDK image and emulator version
 Cartesi CLI 2.0.0-alpha.42 builds machines with the `cartesi/sdk:0.12.0-alpha.45` image by default, which ships rollups-node v2.0.0-alpha.14, Cartesi Machine emulator 0.22.0 and PRT 3.0.0-alpha.6. Machines built with an earlier CLI release (emulator 0.21) cannot be loaded by this node: rebuild and redeploy them. See [SDK Version](./advanced-configuration.md#sdk-version) to pin the SDK image in `cartesi.toml`.
 
-If a `cartesi-machine` executable is installed on your host, `cartesi build` uses it instead of the one in the SDK image, and it must be version 0.22: with an older one the build stops with `cartesi-machine 0.20.0 found, but ^0.22.0 is required` (with the version found). Upgrade it, or remove it from your `PATH` so that the CLI uses the SDK image.
+If a `cartesi-machine` executable is installed on your host, `cartesi build` uses it instead of the one in the SDK image, and it must be version 0.22: with an older or a newer one the build stops with `cartesi-machine 0.23.0 found, but ^0.22.0 is required` (with the version found). Homebrew's `cartesi/tap/cartesi-machine` formula installs emulator 0.23.0 since November 24, 2026, so it triggers this error too. Install a 0.22 emulator instead, or remove `cartesi-machine` from your `PATH` so that the CLI uses the SDK image. With Homebrew, install `cartesi/tap/cartesi-machine-emulator@0.22` and put it first on your `PATH` with `export PATH="$(brew --prefix cartesi-machine-emulator@0.22)/bin:$PATH"`.
 :::
 
 Cartesi CLI doctor is a diagnostic tool that declares whether your system is ready and set up for development.
