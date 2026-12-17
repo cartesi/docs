@@ -11,6 +11,7 @@ Reviews by the Cartesi QA team are internal reviews. They are not audits by an e
 
 | Date | Report | Reviewed by | Components | Download |
 | --- | --- | --- | --- | --- |
+| December 17, 2026 | Rollups Node v2.0.0-alpha.13 security review | Internal QA team | rollups-node v2.0.0-alpha.13 (node and cartesi-rollups-cli), rollups-contracts v3.0.0-alpha.10 | [PDF](pathname:///audit-reports/rollups-node-v2.0.0-alpha.13-internal-security-review.pdf) |
 | August 4, 2026 | Rollups Node v2.0.0-alpha.12 security review | Internal QA team | rollups-node v2.0.0-alpha.12, rollups-contracts v3.0.0-alpha.6, CLI alpha.34 and alpha.35 | [PDF](pathname:///audit-reports/rollups-node-v2.0.0-alpha.12-internal-security-review.pdf) |
 
 ## Reporting a vulnerability
